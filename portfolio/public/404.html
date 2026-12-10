@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Not found — Simon Weigold</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />    <style>
+      @font-face {
+        font-family: "Archivo";
+        font-style: normal;
+        font-weight: 100 900;
+        font-stretch: 100%;
+        font-display: swap;
+        src: url("/fonts/archivo-variable.woff2") format("woff2");
+      }
+
+      :root {
+        --ink: #0b0a09;
+        --paper: #f4eee3;
+        --paper-soft: #a9a196;
+        --accent: #d98a3c;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 2rem;
+      }
+
+      .wrap { max-width: 34rem; }
+
+      h1 {
+        font-size: clamp(3rem, 14vw, 7rem);
+        font-weight: 800;
+        line-height: 0.86;
+        letter-spacing: -0.05em;
+        margin: 0 0 1.25rem;
+      }
+
+      h1 span { color: var(--accent); }
+
+      p {
+        font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+        line-height: 1.6;
+        color: var(--paper-soft);
+        margin: 0 0 2rem;
+        max-width: 42ch;
+      }
+
+      a {
+        display: inline-block;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--paper);
+        text-decoration: none;
+        border-bottom: 1px solid var(--accent);
+        padding-bottom: 4px;
+        transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      a:hover { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1><span>404</span></h1>
+      <p>
+        That page is not here. The portfolio lives one level up, and it is
+        worth the walk.
+      </p>
+      <a href="/">Back to the portfolio</a>
+    </div>
+  </body>
+</html>

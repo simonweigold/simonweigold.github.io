@@ -1,0 +1,142 @@
+# Portfolio — grain ground and animated scroll
+
+A redesign of the `/portfolio` page as a scroll-driven, typographic
+experience on a deep ink ground with a warm light and film grain.
+
+## What changed
+
+| | Before | After |
+|---|---|---|
+| Layout | A fixed Bauhaus dashboard grid, everything on one screen | A vertical narrative: hero, work, projects, stack, close |
+| Ground | Flat `#FDFBF7` panels on `#111` | A fixed deep-ink stage: warm radial light, cold counter-light, drifting film grain |
+| Type | Inter, one weight ramp | Archivo (self-hosted variable font), display set at a tight optical tracking |
+| Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, the ground drifts and leans, a field trace records the path |
+| Colour | Bauhaus primaries (`#E63946`, `#F4D35E`, `#1D3557`) on cream | Six roles and one accent: warm amber `#D98A3C` on `#0B0A09` |
+| Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
+| Paths | Built to the repo root only | Built to the root and mirrored to `/portfolio/`, both from one relative-path build |
+
+All content is preserved: 5 experiences, 7 projects, 39 skills,
+2 degrees, 4 contact links. The skills field is still filterable, and
+the filter now reads as a highlight rather than a dim-and-rehide.
+
+## The page grammar
+
+**Typographic poster.** Type is the imagery. There is no photography,
+because a stock-looking image would weaken the page rather than
+support it. The grain ground carries the atmosphere and the scale
+contrast does the rest.
+
+This grammar forbids photographic grounds, scrims, cards and
+decorative motion. Every section is type on space.
+
+## The signature move: the field trace
+
+A hairline rail fixed at the bottom of the viewport, present for the
+whole page.
+
+- Scroll position is the playhead. A vertical hairline marks "now".
+- The rail draws a **real waveform of the path travelled**. The x axis
+  is time, the y axis is scroll velocity, so a fast scroll draws a
+  tall excursion and a slow read draws a low flat line. By the close,
+  the trace is a complete record of how the visitor moved.
+- Each section the visitor passes **stamps a marker that stays**, so
+  the trace accumulates into a record of the journey.
+- The markers are the section anchors, so the trace **doubles as
+  navigation**: they are real buttons, reachable by keyboard.
+
+This is the one bespoke interaction on the page. It exists nowhere
+else in the kit, and it fits the subject: a computational social
+scientist leaving a record of their movement.
+
+## The feeling curve
+
+```
+1  Arrival     the name, lit from one side, grain settling
+2  Weight      the ledger of five roles, dates in the accent
+3  Range       the work as an asymmetric index, not a grid
+4  Inventory   the tools, highlighted by where they were used
+5  Resolve     education, links, and one quiet line to write to
+```
+
+## Design decisions and their reasons
+
+**The ground is a fixed stage, not a section.** Three layers, back to
+front: a warm radial key light, a colder and much fainter counter
+light offset from centre, and a fine grain tile. The key light travels
+across the frame with scroll progress and dims as the page closes, so
+the ending arrives from a quieter room. The grain drifts on a stepped
+animation and is the difference between "a dark page" and "a lit
+room".
+
+**The pointer leans the room.** The light shifts a few pixels toward
+the pointer, eased rather than tracked directly. Tracking reads as
+artificial; leaning reads as weight. Gated to a fine pointer and off
+under reduced motion.
+
+**Content rises 14px and fades over 620ms.** A fade with no rise
+reads as a loading glitch. A rise past 24px reads as a slide.
+
+**One accent, and it does work.** Amber marks the dates in the ledger,
+the primary languages in the stack, the active section on the trace,
+and the role line in the hero. It is never sprinkled as confetti.
+
+**Section headings are stacked, not split.** A headline left with a
+small explainer floating right is on the refuse list, and a short
+label alone in a wide column leaves dead space.
+
+**The project index fills every row.** The column spans are asymmetric
+but chosen so no row ends with an empty cell.
+
+**The phone is art-directed, not shrunk.** Below 700px the top nav
+disappears (the trace carries navigation instead), the hero steps down
+one rung so it does not read as a caption, and the type sizes, gaps
+and measure all change.
+
+## Accessibility
+
+- Body contrast ≥ 4.5:1 and large text ≥ 3:1, measured on the render.
+  The harness reports zero violations.
+- Every interactive element has a hover, focus-visible and active
+  state. Focus rings are themed to the accent with an offset.
+- `prefers-reduced-motion` removes the grain drift, the hero line
+  animation, the reveal rise and the pointer lean, but **keeps every
+  piece of content at full opacity**. Nothing is hidden behind motion.
+- Tab order is logical: wordmark, nav, content, then the trace stops.
+- The trace stops are real buttons with `aria-current` marking the
+  active section.
+
+## Two bugs worth recording
+
+**A Chromium crash.** `text-wrap: balance` on a heading containing a
+nested inline element (an `<em>` inside an `<h1>`) segfaults
+Chromium 159's headless renderer. It reproduces in a three-line HTML
+file. The hero no longer nests an inline inside a balanced heading:
+the role is a separate block element with its own measure, which is
+both more robust and reads better.
+
+**Entity escaping.** `&nearr;` in JSX renders as the literal text
+rather than the character. The arrow is now the character itself.
+
+## Verification
+
+Checked with a headless Chromium walk at 24 scroll positions, at
+1440×900, 834×1112 and 390×844, plus a reduced-motion pass.
+
+- No console errors, no failed requests, no horizontal overflow.
+- Zero contrast violations.
+- No cues stuck below full opacity.
+- The skills filter, the trace navigation and the `aria-current`
+  marking all verified working.
+
+## Files
+
+```
+portfolio/src/
+  App.tsx                  the page
+  data.ts                  all content, moved out of the component
+  index.css                tokens, ground, type, motion
+  components/Ground.tsx    the grain-and-light stage
+  components/FieldTrace.tsx the signature move
+  hooks/useReveal.ts       entry reveals, fired once
+  fonts/                   Archivo variable, 35 KB
+```
