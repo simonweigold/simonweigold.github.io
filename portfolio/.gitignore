@@ -12,6 +12,23 @@
 /build
 /dist
 
+# The built site is also published here, so that /portfolio/ serves
+# the same page as the site root. These are build output, not source,
+# so they are not committed. The source entry is app.html, which is
+# why index.html and assets/ can live here without a collision.
+/index.html
+/assets
+/404.html
+/manifest.json
+/robots.txt
+/favicon.svg
+/favicon-16x16.png
+/favicon-32x32.png
+/favicon.ico
+/apple-touch-icon.png
+/android-chrome-192x192.png
+/android-chrome-512x512.png
+
 # misc
 .DS_Store
 .env.local
