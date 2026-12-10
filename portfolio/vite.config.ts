@@ -16,8 +16,22 @@ export default defineConfig({
   // That lets one build serve both / and /portfolio/.
   build: {
     assetsDir: "assets",
+    // The favicons and the manifest are already copied verbatim
+    // from public/ to the site root. Hashing them as well would
+    // ship two copies of every one of them, so they keep their
+    // plain names.
+    assetsInlineLimit: 0,
     rollupOptions: {
       input: path.resolve(__dirname, "app.html"),
+      output: {
+        assetFileNames: (info) => {
+          const name = info.names?.[0] ?? "";
+          if (/^(favicon|apple-touch-icon|android-chrome|manifest|robots)/.test(name)) {
+            return "[name][extname]";
+          }
+          return "assets/[name]-[hash][extname]";
+        },
+      },
     },
   },
   plugins: [
