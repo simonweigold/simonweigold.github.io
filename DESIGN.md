@@ -15,9 +15,9 @@ on a deep ink ground with a warm light and film grain.
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
 | Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
 
-All content is preserved: 5 experiences, 7 projects, 39 skills,
-2 degrees. The skills field is still filterable, and the filter now
-reads as a highlight rather than a dim-and-rehide.
+All content is preserved: 5 experiences, 7 projects, 39 tools,
+2 degrees. Every tool is a button, and picking one anywhere on the
+page says where it was used.
 
 ## What was cut
 
@@ -70,7 +70,7 @@ and still complete without it.
 ```
 1  Arrival     the name, lit from one side, grain settling
 2  Weight      the ledger of five roles, dates in the accent
-3  Range       the work as an asymmetric index, not a grid
+3  Range       the work as an index in two aligned columns
 4  Inventory   the tools, highlighted by where they were used
 5  Arrival     education and links, and nothing after them
 ```
@@ -94,19 +94,53 @@ under reduced motion.
 reads as a loading glitch. A rise past 24px reads as a slide.
 
 **One accent, and it does work.** Amber marks the dates in the ledger,
-the primary languages in the stack, the section labels, and the role
-line in the hero. It is never sprinkled as confetti.
+the selected chip, the section labels, and the role line in the hero.
+It is never sprinkled as confetti.
 
 **Section headings are stacked, not split.** A headline left with a
 small explainer floating right is on the refuse list, and a short
 label alone in a wide column leaves dead space.
 
-**The project index fills every row.** The column spans are asymmetric
-but chosen so no row ends with an empty cell.
+**The projects are two clean columns.** The previous version varied
+the column spans, which was more interesting and less legible: the
+left edges fell on three different lines, the titles shared no
+baseline, and the hairline rules sat at whatever height each
+description happened to end. Two equal columns, one gutter, and every
+title starts on the same vertical. The tech list and the link sit at
+the bottom of each plate so they line up across a row too.
 
 **The phone is art-directed, not shrunk.** Below 700px the hero steps
 down one rung so it does not read as a caption, and the type sizes,
 gaps and measure all change.
+
+## The stack, and what a chip means
+
+The 39 tools are grouped by what each one actually is, not by how it
+looks:
+
+| Group | What it holds |
+|---|---|
+| Languages | Python, R, JavaScript |
+| Frameworks | What gets built on top of them: FastAPI, React, PyTorch, Langchain… |
+| Platforms | Where it runs: PostgreSQL, Docker, Kubernetes, GCP… |
+| Practice | What the work is about: DevOps, NLP, Statistics, Knowledge Graphs… |
+
+An earlier version sorted chips into languages, "abstract" things and
+everything else, which put Databases in with the languages and filed
+NLP and Statistics under libraries. The groups were 4 items, 2 items
+and 33 items, and the split did not mean anything. Every chip now
+fits exactly one group.
+
+**Every chip is a button, everywhere.** The stack chips used to be
+plain text while the chips in the experience and project lists were
+buttons, so the same shape promised two different things. Now one
+chip language covers the whole page: an outlined chip is at rest, a
+filled amber chip is selected.
+
+Picking a chip anywhere selects that tool everywhere it appears, and
+the result line under the stack counts where it was used rather than
+listing it, so the answer stays one line: *"Python appears in 3 roles
+and 5 projects."* Clicking the same chip again clears it.
 
 ## Accessibility
 
@@ -118,6 +152,10 @@ gaps and measure all change.
   animation, the reveal rise and the pointer lean, but **keeps every
   piece of content at full opacity**. Nothing is hidden behind motion.
 - Tab order follows the reading order of the page.
+- Every chip is a real button with `aria-pressed`, so a screen reader
+  announces which tool is selected. The result line is a live region.
+- The selected chip is amber on ink at 7.2:1, and the resting chip
+  text is 7.8:1 on the ground. Both clear the 4.5:1 floor comfortably.
 
 ## Two bugs worth recording
 
@@ -148,7 +186,9 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 - No console errors, no failed requests, no horizontal overflow.
 - Zero contrast violations.
 - No cues stuck below full opacity.
-- The skills filter verified working.
+- The chip selection verified working: picking a chip in the stack
+  selects it there and highlights every occurrence in the experience
+  and project lists, and the result line counts them.
 
 ## Files
 

@@ -1,40 +1,35 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import Ground from "./components/Ground";
 import useReveal from "./hooks/useReveal";
 import {
+  SKILL_CATEGORIES,
   contact,
   education,
   experiences,
   projects,
-  skillCategory,
   skills,
 } from "./data";
 
 export default function App() {
   useReveal();
 
-  // The skills field filters by the experience or project you pick.
-  // "All" is the resting state.
-  const [filter, setFilter] = useState<string | null>(null);
+  // One skill is selected at a time. "null" is the resting state.
+  // Picking a skill anywhere on the page highlights it everywhere it
+  // appears, so the answer to "where have I used this" is one click.
+  const [selected, setSelected] = useState<string | null>(null);
 
-  // Keep the filter valid if the picked item scrolls away.
-  useEffect(() => {
-    if (!filter) return;
-    const stillThere =
-      experiences.some((e) => e.skills.includes(filter)) ||
-      projects.some((p) => p.tech.includes(filter));
-    if (!stillThere) setFilter(null);
-  }, [filter]);
+  const toggle = (name: string) =>
+    setSelected((cur) => (cur === name ? null : name));
 
-  const activeSet =
-    filter === null
-      ? null
-      : new Set(
-          experiences.find((e) => e.skills.includes(filter))?.skills ??
-            projects.find((p) => p.tech.includes(filter))?.tech ??
-            [],
-        );
+  // Everything the selected skill appears in, and where.
+  const usage = useMemo(() => {
+    if (!selected) return null;
+    return {
+      roles: experiences.filter((e) => e.skills.includes(selected)),
+      projects: projects.filter((p) => p.tech.includes(selected)),
+    };
+  }, [selected]);
 
   return (
     <>
@@ -101,8 +96,11 @@ export default function App() {
                       <li key={s}>
                         <button
                           type="button"
-                          className="tag"
-                          onClick={() => setFilter(s)}
+                          className={`tag${
+                            selected === s ? " tag--on" : ""
+                          }`}
+                          onClick={() => toggle(s)}
+                          aria-pressed={selected === s}
                         >
                           {s}
                         </button>
@@ -128,23 +126,34 @@ export default function App() {
             {projects.map((p) => (
               <article className="plate reveal" key={p.id}>
                 <h3 className="plate__title">{p.title}</h3>
-                <p className="plate__desc">{p.desc}</p>
-                <ul className="taglist taglist--spaced">
-                  {p.tech.map((t) => (
-                    <li key={t}>
-                      <span className="tag">{t}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  className="plate__link"
-                  href={p.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit <span aria-hidden="true">↗</span>
-                  <span className="sr-only">{p.title}</span>
-                </a>
+                <div className="plate__body">
+                  <p className="plate__desc">{p.desc}</p>
+                  <ul className="taglist taglist--spaced">
+                    {p.tech.map((t) => (
+                      <li key={t}>
+                        <button
+                          type="button"
+                          className={`tag${selected === t ? " tag--on" : ""}`}
+                          onClick={() => toggle(t)}
+                          aria-pressed={selected === t}
+                        >
+                          {t}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="plate__foot">
+                    <a
+                      className="plate__link"
+                      href={p.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Visit <span aria-hidden="true">↗</span>
+                      <span className="sr-only">{p.title}</span>
+                    </a>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
@@ -159,37 +168,70 @@ export default function App() {
             </h2>
           </div>
 
-          <div className="reveal">
-            <ul className="skills">
-              {skills.map((s) => {
-                const cat = skillCategory(s);
-                const muted = activeSet !== null && !activeSet.has(s);
-                return (
-                  <li
-                    key={s}
-                    className={`skills__item skills__item--${cat}${
-                      muted ? " skills__item--muted" : ""
-                    }`}
-                  >
-                    {s}
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="skills__note" role="status">
-              {filter
-                ? `Highlighting what ${filter} appears in.`
-                : "Pick any tool above to see where it shows up."}
-            </p>
-            {filter && (
-              <p>
+          <div className="stack">
+            {SKILL_CATEGORIES.map((cat) => {
+              const items = skills.filter((s) => s.category === cat.key);
+              return (
+                <div className="stack__group" key={cat.key}>
+                  <div className="stack__head">
+                    <h3 className="stack__label">{cat.label}</h3>
+                    <p className="stack__note">{cat.note}</p>
+                  </div>
+                  <ul className="stack__items">
+                    {items.map((s) => (
+                      <li key={s.name}>
+                        <button
+                          type="button"
+                          className={`chip${
+                            selected === s.name ? " chip--on" : ""
+                          }`}
+                          onClick={() => toggle(s.name)}
+                          aria-pressed={selected === s.name}
+                        >
+                          {s.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="stack__result" role="status">
+            {selected && usage ? (
+              <>
+                <p className="stack__result-line">
+                  <b>{selected}</b> appears in{" "}
+                  {usage.roles.length === 0 && usage.projects.length === 0
+                    ? "no role or project listed here"
+                    : [
+                        usage.roles.length
+                          ? `${usage.roles.length} ${
+                              usage.roles.length === 1 ? "role" : "roles"
+                            }`
+                          : null,
+                        usage.projects.length
+                          ? `${usage.projects.length} ${
+                              usage.projects.length === 1 ? "project" : "projects"
+                            }`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" and ")}
+                  .
+                </p>
                 <button
                   type="button"
                   className="plate__link plate__link--button"
-                  onClick={() => setFilter(null)}
+                  onClick={() => setSelected(null)}
                 >
-                  Clear filter
+                  Clear selection
                 </button>
+              </>
+            ) : (
+              <p className="stack__result-line">
+                Pick a tool to see where you have used it.
               </p>
             )}
           </div>

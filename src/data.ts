@@ -110,23 +110,99 @@ export const projects: Project[] = [
   },
 ];
 
-export const skills: string[] = [
-  "Python", "Pandas", "NumPy", "SciPy", "Scikit-learn", "Keras", "PyTorch", "Langchain", "Langgraph", "Google ADK",
-  "FastAPI", "Flask", "Pydantic", "Pytest", "R", "Tidyverse", "Shiny", "JavaScript", "React", "Nuxt",
-  "Vue", "Express", "Databases", "PostgreSQL", "SQL Server", "MongoDB", "Knowledge Graphs", "DevOps", "Terraform", "Git", "Docker", "Kubernetes",
-  "Azure", "GCP", "Cloudflare", "Data Science", "NLP", "Network Analysis", "Statistics",
+/**
+ * The stack, grouped by what each thing actually is.
+ *
+ * Every entry fits exactly one group. The groups are not visual
+ * decoration: they tell the reader what kind of thing they are
+ * looking at, which is the information a flat list of 39 names
+ * throws away.
+ */
+export type SkillCategory =
+  | "language"
+  | "framework"
+  | "platform"
+  | "discipline";
+
+export const SKILL_CATEGORIES: {
+  key: SkillCategory;
+  label: string;
+  note: string;
+}[] = [
+  {
+    key: "language",
+    label: "Languages",
+    note: "The ones I write in.",
+  },
+  {
+    key: "framework",
+    label: "Frameworks",
+    note: "What I build on top of them.",
+  },
+  {
+    key: "platform",
+    label: "Platforms",
+    note: "Where it runs.",
+  },
+  {
+    key: "discipline",
+    label: "Practice",
+    note: "What the work is about.",
+  },
 ];
 
-const langs = new Set(["Python", "R", "JavaScript", "Databases"]);
-const abstract = new Set(["DevOps", "Data Science"]);
+export const skills: { name: string; category: SkillCategory }[] = [
+  // Languages
+  { name: "Python", category: "language" },
+  { name: "R", category: "language" },
+  { name: "JavaScript", category: "language" },
 
-export type SkillCategory = "lang" | "abs" | "lib";
+  // Frameworks
+  { name: "Pandas", category: "framework" },
+  { name: "NumPy", category: "framework" },
+  { name: "SciPy", category: "framework" },
+  { name: "Scikit-learn", category: "framework" },
+  { name: "Keras", category: "framework" },
+  { name: "PyTorch", category: "framework" },
+  { name: "Langchain", category: "framework" },
+  { name: "Langgraph", category: "framework" },
+  { name: "Google ADK", category: "framework" },
+  { name: "FastAPI", category: "framework" },
+  { name: "Flask", category: "framework" },
+  { name: "Pydantic", category: "framework" },
+  { name: "Pytest", category: "framework" },
+  { name: "Tidyverse", category: "framework" },
+  { name: "Shiny", category: "framework" },
+  { name: "React", category: "framework" },
+  { name: "Nuxt", category: "framework" },
+  { name: "Vue", category: "framework" },
+  { name: "Express", category: "framework" },
 
-export const skillCategory = (s: string): SkillCategory => {
-  if (langs.has(s)) return "lang";
-  if (abstract.has(s)) return "abs";
-  return "lib";
-};
+  // Platforms
+  { name: "PostgreSQL", category: "platform" },
+  { name: "SQL Server", category: "platform" },
+  { name: "MongoDB", category: "platform" },
+  { name: "Terraform", category: "platform" },
+  { name: "Git", category: "platform" },
+  { name: "Docker", category: "platform" },
+  { name: "Kubernetes", category: "platform" },
+  { name: "Azure", category: "platform" },
+  { name: "GCP", category: "platform" },
+  { name: "Cloudflare", category: "platform" },
+
+  // Practice
+  { name: "DevOps", category: "discipline" },
+  { name: "Data Science", category: "discipline" },
+  { name: "NLP", category: "discipline" },
+  { name: "Network Analysis", category: "discipline" },
+  { name: "Statistics", category: "discipline" },
+  { name: "Knowledge Graphs", category: "discipline" },
+];
+
+export const skillNames: string[] = skills.map((s) => s.name);
+
+export const skillCategory = (s: string): SkillCategory =>
+  skills.find((x) => x.name === s)?.category ?? "discipline";
 
 export const education = [
   {
