@@ -1,23 +1,38 @@
 # Portfolio — grain ground and animated scroll
 
-A redesign of the `/portfolio` page as a scroll-driven, typographic
-experience on a deep ink ground with a warm light and film grain.
+A redesign of the portfolio as a scroll-driven, typographic experience
+on a deep ink ground with a warm light and film grain.
 
 ## What changed
 
 | | Before | After |
 |---|---|---|
-| Layout | A fixed Bauhaus dashboard grid, everything on one screen | A vertical narrative: hero, work, projects, stack, close |
+| Layout | A fixed Bauhaus dashboard grid, everything on one screen | A vertical narrative: hero, work, projects, stack, links |
 | Ground | Flat `#FDFBF7` panels on `#111` | A fixed deep-ink stage: warm radial light, cold counter-light, drifting film grain |
 | Type | Inter, one weight ramp | Archivo (self-hosted variable font), display set at a tight optical tracking |
 | Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, the ground drifts and leans, a field trace records the path |
 | Colour | Bauhaus primaries (`#E63946`, `#F4D35E`, `#1D3557`) on cream | Six roles and one accent: warm amber `#D98A3C` on `#0B0A09` |
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
-| Paths | Built to the repo root only | Built to the root and to `/portfolio/`, both from one relative-path build |
+| Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
 
 All content is preserved: 5 experiences, 7 projects, 39 skills,
-2 degrees, 4 contact links. The skills field is still filterable, and
-the filter now reads as a highlight rather than a dim-and-rehide.
+2 degrees. The skills field is still filterable, and the filter now
+reads as a highlight rather than a dim-and-rehide.
+
+## What was cut
+
+The first draft carried a fixed header with a wordmark and a section
+nav, a closing statement with a "Get in touch" label and an email
+address, a colophon reading "Grain and type", and an "Available for
+work" line that was not true.
+
+All of it is gone. The page now opens straight into the name, and it
+ends on the links. The trace rail at the foot carries the section
+navigation, which is what the header was doing anyway.
+
+Without the header, the hero no longer needs top padding to clear it,
+so the title sits lower in the frame and the light above it does more
+work.
 
 ## The page grammar
 
@@ -55,7 +70,7 @@ scientist leaving a record of their movement.
 2  Weight      the ledger of five roles, dates in the accent
 3  Range       the work as an asymmetric index, not a grid
 4  Inventory   the tools, highlighted by where they were used
-5  Resolve     education, links, and one quiet line to write to
+5  Arrival     education and links, and nothing after them
 ```
 
 ## Design decisions and their reasons
@@ -101,7 +116,7 @@ and measure all change.
 - `prefers-reduced-motion` removes the grain drift, the hero line
   animation, the reveal rise and the pointer lean, but **keeps every
   piece of content at full opacity**. Nothing is hidden behind motion.
-- Tab order is logical: wordmark, nav, content, then the trace stops.
+- Tab order is logical: content first, then the trace stops.
 - The trace stops are real buttons with `aria-current` marking the
   active section.
 

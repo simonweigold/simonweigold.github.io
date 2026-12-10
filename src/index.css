@@ -194,13 +194,11 @@ a { color: inherit; }
   position: relative;
 }
 
-/* Anchor targets clear the fixed folio bar when jumped to. */
+/* Anchor targets land clear of the top of the viewport. */
 section[id],
 #top {
-  scroll-margin-top: clamp(5rem, 12vh, 7rem);
+  scroll-margin-top: clamp(2rem, 6vh, 4rem);
 }
-
-.section--tight { padding-block: clamp(3rem, 7vh, 6rem); }
 
 /* ── Typography ─────────────────────────────────────────── */
 
@@ -213,17 +211,7 @@ section[id],
   margin: 0;
 }
 
-.display--hero {
-  font-size: clamp(3rem, 12.5vw, 11rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 0.86;
-}
-
-.display--xl { font-size: clamp(2.25rem, 6.2vw, 5.25rem); }
 .display--lg { font-size: clamp(1.75rem, 3.6vw, 3.1rem); }
-.display--md { font-size: clamp(1.25rem, 2.1vw, 1.9rem); letter-spacing: -0.025em; }
-.display--sm { font-size: clamp(1rem, 1.4vw, 1.25rem); letter-spacing: -0.015em; }
 
 .body {
   font-size: clamp(0.95rem, 1.05vw, 1.075rem);
@@ -233,13 +221,6 @@ section[id],
   margin: 0;
   text-wrap: pretty;
   font-weight: 400;
-}
-
-.body--lead {
-  font-size: clamp(1.05rem, 1.55vw, 1.4rem);
-  line-height: 1.5;
-  color: var(--paper);
-  max-width: 46ch;
 }
 
 .label {
@@ -294,80 +275,6 @@ section[id],
 .link-plain:hover {
   color: var(--accent);
   text-decoration-color: var(--accent);
-}
-
-/* ── Fixed chrome: the folio bar ────────────────────────── */
-
-.folio {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s5);
-  padding: clamp(1rem, 2.4vh, 1.75rem) var(--gutter);
-  pointer-events: none;
-  mix-blend-mode: normal;
-}
-
-/* A short fade under the folio so content passing behind it
-   dissolves rather than colliding with the wordmark. */
-.folio::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(11, 10, 9, 0.92) 0%,
-    rgba(11, 10, 9, 0.7) 55%,
-    transparent 100%
-  );
-}
-
-.folio__mark {
-  font-family: var(--display);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper);
-  text-decoration: none;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.55em;
-}
-
-.folio__mark span {
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.folio__nav {
-  display: flex;
-  gap: clamp(0.9rem, 2.2vw, 2rem);
-  pointer-events: auto;
-}
-
-.folio__nav a {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--paper-soft);
-  text-decoration: none;
-  transition: color 160ms var(--ease-out);
-}
-
-.folio__nav a:hover { color: var(--paper); }
-
-@media (hover: hover) and (pointer: fine) {
-  .folio__nav a:hover { color: var(--accent); }
 }
 
 /* ── Signature move: the field trace ──────────────────────
@@ -489,9 +396,7 @@ section[id],
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--s6);
-  /* Top padding clears the fixed folio bar, bottom padding clears
-     the fixed trace rail. */
-  padding-top: clamp(6.5rem, 16vh, 10rem);
+  /* Bottom padding clears the fixed trace rail. */
   padding-bottom: clamp(4.5rem, 9vh, 6rem);
 }
 
@@ -573,13 +478,7 @@ section[id],
 /* ── Phone: art-directed, not shrunk ────────────────────── */
 
 @media (max-width: 700px) {
-  /* The folio nav does not fit beside the wordmark on a phone.
-     The trace rail at the foot of the page carries the section
-     navigation instead, so the top bar keeps only the mark. */
-  .folio__nav { display: none; }
-
   .hero {
-    padding-top: clamp(5rem, 13vh, 7rem);
     gap: var(--s5);
   }
 
@@ -602,8 +501,8 @@ section[id],
 
   .head { max-width: 100%; }
 
-  /* The trace rail is the only nav on a phone, so it needs the
-     full width and a taller band to stay legible. */
+  /* The trace rail carries the navigation on a phone, so it needs
+     the full width to stay legible. */
   .trace__stops { gap: 0.9rem; }
   .trace__stop { font-size: 0.5625rem; letter-spacing: 0.1em; }
 }
@@ -932,49 +831,6 @@ button.tag { cursor: pointer; }
   .links a:hover span { opacity: 1; }
 }
 
-/* ── Close ──────────────────────────────────────────────── */
-
-.close {
-  padding-top: clamp(4.5rem, 14vh, 9rem);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s5);
-}
-
-.close__line {
-  font-family: var(--display);
-  font-size: clamp(1.75rem, 5.2vw, 4.25rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  margin: 0;
-  text-wrap: balance;
-  max-width: 20ch;
-}
-
-.close__mail {
-  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
-  color: var(--paper-soft);
-  text-decoration: none;
-  border-bottom: 1px solid var(--accent-dim);
-  padding-bottom: 3px;
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
-}
-
-.close__mail:hover { color: var(--accent); border-color: var(--accent); }
-
-.close__colophon {
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper-soft);
-  opacity: 0.5;
-  margin: var(--s4) 0 0;
-}
-
 /* ── Reduced motion: fewer and gentler, not zero ───────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -996,8 +852,7 @@ button.tag { cursor: pointer; }
   .links a,
   .tag,
   .skills__item,
-  .plate__link,
-  .close__mail {
+  .plate__link {
     transition: none;
   }
 }

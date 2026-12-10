@@ -145,5 +145,4 @@ export const contact = [
   { label: "GitHub", href: "https://github.com/simonweigold" },
   { label: "LinkedIn", href: "https://linkedin.com/in/simonweigold" },
   { label: "Trailventure", href: "https://trailventure.net" },
-  { label: "Email", href: "mailto:simonw750@gmail.com" },
 ];

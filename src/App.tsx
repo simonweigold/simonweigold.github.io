@@ -48,18 +48,6 @@ export default function App() {
     <>
       <Ground />
 
-      <header className="folio">
-        <a className="folio__mark" href="#top">
-          Simon Weigold<span>/</span>Portfolio
-        </a>
-        <nav className="folio__nav" aria-label="Sections">
-          <a href="#work">Work</a>
-          <a href="#projects">Projects</a>
-          <a href="#stack">Stack</a>
-          <a href="#elsewhere">Contact</a>
-        </nav>
-      </header>
-
       <main className="page" id="top">
         {/* ─── Hero ─── */}
         <section className="hero wrap">
@@ -93,11 +81,7 @@ export default function App() {
               </a>
               .
             </p>
-            <p className="hero__meta">
-              Lucerne, Switzerland
-              <br />
-              Available for work
-            </p>
+            <p className="hero__meta">Lucerne, Switzerland</p>
           </div>
         </section>
 
@@ -246,19 +230,6 @@ export default function App() {
                 ))}
               </ul>
             </div>
-          </div>
-
-          <div className="close">
-            <p className="label reveal">Get in touch</p>
-            <h2 className="close__line reveal">
-              Let&apos;s build something worth reading.
-            </h2>
-            <a className="close__mail reveal" href="mailto:simonw750@gmail.com">
-              simonw750@gmail.com
-            </a>
-            <p className="close__colophon">
-              Simon Weigold &middot; Lucerne &middot; Grain and type
-            </p>
           </div>
         </section>
       </main>
