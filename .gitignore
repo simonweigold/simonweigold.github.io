@@ -4,12 +4,12 @@
 # testing folder
 testing/*
 
-# bun dependencies
+# dependencies
 node_modules/*
 bun.lockb
-/index.ts
-/package.json
-/tsconfig.json
+
+# build output
+/dist
 
 # visuals
 imgs/edit.pptx

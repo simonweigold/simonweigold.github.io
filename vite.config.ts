@@ -3,18 +3,19 @@ import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
 
-// The site is published at the domain root and is also reachable at
-// /portfolio. Both are served from the same build.
+// The whole project lives at the repo root, so `npm run dev` and
+// `npm run build` both work from there.
 //
-// `base` is relative so the same output works at either path without
-// a second compilation. The root build is written by the normal
-// `vite build`; the /portfolio copy is made by deploy.sh, which
-// knows where the repo root is.
+// GitHub Pages serves the repo root directly, so the built site has to
+// land at the root. The source entry is app.html rather than
+// index.html, which frees the name so the built index.html can be
+// written to the root without overwriting a source file.
+//
+// `base` is relative so the same output also works when it is served
+// from a sub-path.
 export default defineConfig({
-  // The source entry is app.html, not index.html, so the built
-  // index.html can live in the same folder without overwriting it.
-  // That lets one build serve both / and /portfolio/.
   build: {
+    outDir: "dist",
     assetsDir: "assets",
     // The favicons and the manifest are already copied verbatim
     // from public/ to the site root. Hashing them as well would
@@ -37,13 +38,8 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      // The source entry is app.html rather than index.html, so the
-      // built index.html can live in the same folder as the source
-      // without overwriting it. That is what lets one build serve
-      // both / and /portfolio/.
-      //
-      // This renames the built app.html to index.html, and points
-      // the 404's font reference at the hashed asset.
+      // The built page is always index.html, and the 404's font
+      // reference is pointed at the hashed asset.
       name: "publish-rename",
       apply: "build",
       enforce: "post",

@@ -1,12 +1,13 @@
 {
-  "name": "portfolio",
-  "version": "0.1.0",
+  "name": "simonweigold-github-io",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && bash deploy.sh --skip-build"
   },
   "dependencies": {
     "@types/react": "^18.3.2",

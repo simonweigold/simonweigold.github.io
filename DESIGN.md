@@ -131,37 +131,43 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 ## Files
 
 ```
-portfolio/
-  app.html                 the source entry (not index.html, see below)
-  vite.config.ts           relative base, publish rename, favicon naming
-  deploy.sh -> ../deploy.sh
-  src/
-    App.tsx                the page
-    data.ts                all content, moved out of the component
-    index.css              tokens, ground, type, motion
-    components/Ground.tsx  the grain-and-light stage
-    components/FieldTrace.tsx the signature move
-    hooks/useReveal.ts     entry reveals, fired once
-    fonts/                 Archivo variable, 35 KB
+.
+├── app.html                 the source entry (not index.html, see below)
+├── vite.config.ts           relative base, publish rename, favicon naming
+├── deploy.sh                publishes dist/ to the site root
+├── src/
+│   ├── App.tsx              the page
+│   ├── data.ts              all content, moved out of the component
+│   ├── index.css            tokens, ground, type, motion
+│   ├── components/Ground.tsx  the grain-and-light stage
+│   ├── components/FieldTrace.tsx the signature move
+│   ├── hooks/useReveal.ts   entry reveals, fired once
+│   └── fonts/               Archivo variable, 35 KB
+└── public/                  static files copied verbatim into the build
 ```
+
+Everything lives at the repo root, so `npm run dev`, `npm run build`
+and `npm run deploy` all run from there. GitHub Pages serves the repo
+root from the `main` branch, so `npm run deploy` copies the build over
+the root files that Pages serves.
 
 ### Why the entry is `app.html` and not `index.html`
 
-The source lives in `portfolio/` and the published site lives at the
-repo root. To also publish at `/portfolio/`, the built `index.html`
-has to sit in `portfolio/` next to the source without overwriting it.
+The built `index.html` has to land at the repo root, because that is
+what GitHub Pages serves. If the source entry were also called
+`index.html`, the build would overwrite it.
+
 Renaming the source entry to `app.html` frees the name, and a small
 Vite plugin renames the built file back to `index.html` after the
 bundle is written.
 
-The build uses relative asset paths, so the same output is correct at
-both `/` and `/portfolio/` with no second compilation.
+The build uses relative asset paths, so the same output also works
+when it is served from a sub-path.
 
 ### A bug worth recording
 
-The first version of the deploy script used the same string for the
+An earlier version of the deploy script used the same string for the
 publish sub-path and for the source directory, and its cleanup step
 was `rm -rf "$PUBLISH_SUBDIR"`. That deleted the entire source tree
-on the first run. The script now refuses to run when the two paths
-collide, and checks that the build produced output before it copies
-anything.
+on the first run. The script now checks that the build produced
+output before it copies anything.

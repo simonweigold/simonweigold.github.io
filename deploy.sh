@@ -1,73 +1,64 @@
 #!/bin/bash
 
+# Publishes the built site to the repo root, which is what GitHub
+# Pages serves.
+#
+# Run from the repo root:
+#   npm run build && bash deploy.sh
+# or, in one step:
+#   npm run deploy
+#
+# The source lives in src/ and app.html at the root. The build output
+# goes to dist/, and this script copies it over the root files that
+# Pages serves: index.html, assets/, and the static files in public/.
+
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
+cd "$(dirname "$0")"
+
 # --- Configuration ---
-# The directory containing your portfolio's source code.
-SOURCE_DIR="portfolio"
-# The directory where the built files are placed by 'npm run build'.
-BUILD_DIR_NAME="dist"
-BUILD_DIR="$SOURCE_DIR/$BUILD_DIR_NAME"
+# The directory where 'npm run build' writes its output.
+BUILD_DIR="dist"
 
 # --- Script ---
-echo "Building the portfolio..."
-# Navigate into the source directory, install dependencies, and build.
-(cd "$SOURCE_DIR" && npm install && npm run build)
+# Skip the build if it was already run, so `npm run deploy` does not
+# build twice.
+if [ "${1:-}" != "--skip-build" ]; then
+  echo "Building the portfolio..."
+  npm install
+  npm run build
+fi
 
 if [ ! -f "$BUILD_DIR/index.html" ]; then
-  echo "❌ Build did not produce $BUILD_DIR/index.html. Nothing copied." >&2
+  echo "❌ $BUILD_DIR/index.html is missing. Run 'npm run build' first." >&2
   exit 1
 fi
 
-echo "Cleaning old build files from the root directory..."
-# Remove old files from the root. This is safer than 'rm -rf *'
-# It removes specific known files and directories.
-# Add or remove items here based on what your build generates.
+echo "Publishing to the site root..."
+# Remove the previous build output. These are only ever build
+# artifacts, never source.
 rm -f index.html
 rm -f 404.html
+rm -f manifest.json
+rm -f robots.txt
+rm -f favicon.svg
+rm -f favicon-16x16.png
+rm -f favicon-32x32.png
+rm -f favicon.ico
+rm -f apple-touch-icon.png
+rm -f android-chrome-192x192.png
+rm -f android-chrome-512x512.png
 rm -rf assets
 
-echo "Copying new build files to the root directory..."
-# Copy the contents of the 'dist' directory to the root.
-# The `/.` ensures the contents are copied, not the directory itself.
-# This is what GitHub Pages serves at the domain root.
+# Copy the build over the root.
 cp -a "$BUILD_DIR/." .
 
-echo "Copying the same build into $SOURCE_DIR/ so /portfolio/ serves it too..."
-# The source entry is app.html, not index.html, so the built index.html
-# and the assets folder can sit in the same directory as the source
-# without overwriting it. The build uses relative asset paths
-# (Vite base './'), so the same output works unchanged here.
-rm -f "$SOURCE_DIR/index.html"
-rm -rf "$SOURCE_DIR/assets"
-cp -a "$BUILD_DIR/." "$SOURCE_DIR/"
-
-# The sub-path copy's favicon and manifest are referenced with
-# root-absolute paths, so point them at the sub-path.
-for f in manifest.json robots.txt; do
-  if [ -f "$SOURCE_DIR/$f" ]; then
-    sed -i 's|href="/|href="/'"$SOURCE_DIR"'/|g; s|src="/|src="/'"$SOURCE_DIR"'/|g' \
-      "$SOURCE_DIR/$f"
-  fi
-done
-
-# The 404 page belongs at the site root only, and its font path is
-# absolute, so it must not be duplicated into the sub-path.
-rm -f "$SOURCE_DIR/404.html"
-
-echo "Cleaning up the empty build directory..."
-# This might not be necessary if you don't commit the build dir, but it's clean.
-# Note: This command removes the now-empty 'dist' directory.
-# rm -rf "$BUILD_DIR"
-
 echo ""
-echo "✅ Build complete."
-echo "The built files are at the site root and at /$SOURCE_DIR/."
-echo "Please review the changes, then commit and push them to deploy."
+echo "✅ Published. The site root now holds the built site."
 echo ""
-echo "You can now run:"
-echo "git status"
-echo "git add ."
-echo "git commit -m \"Deploy new version of portfolio\""
-echo "git push"
+echo "Review, then commit and push to deploy:"
+echo "  git status"
+echo "  git add ."
+echo "  git commit -m \"Deploy new version of portfolio\""
+echo "  git push"
