@@ -13,7 +13,7 @@ experience on a deep ink ground with a warm light and film grain.
 | Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, the ground drifts and leans, a field trace records the path |
 | Colour | Bauhaus primaries (`#E63946`, `#F4D35E`, `#1D3557`) on cream | Six roles and one accent: warm amber `#D98A3C` on `#0B0A09` |
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
-| Paths | Built to the repo root only | Built to the root and mirrored to `/portfolio/`, both from one relative-path build |
+| Paths | Built to the repo root only | Built to the root and to `/portfolio/`, both from one relative-path build |
 
 All content is preserved: 5 experiences, 7 projects, 39 skills,
 2 degrees, 4 contact links. The skills field is still filterable, and
@@ -131,12 +131,37 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 ## Files
 
 ```
-portfolio/src/
-  App.tsx                  the page
-  data.ts                  all content, moved out of the component
-  index.css                tokens, ground, type, motion
-  components/Ground.tsx    the grain-and-light stage
-  components/FieldTrace.tsx the signature move
-  hooks/useReveal.ts       entry reveals, fired once
-  fonts/                   Archivo variable, 35 KB
+portfolio/
+  app.html                 the source entry (not index.html, see below)
+  vite.config.ts           relative base, publish rename, favicon naming
+  deploy.sh -> ../deploy.sh
+  src/
+    App.tsx                the page
+    data.ts                all content, moved out of the component
+    index.css              tokens, ground, type, motion
+    components/Ground.tsx  the grain-and-light stage
+    components/FieldTrace.tsx the signature move
+    hooks/useReveal.ts     entry reveals, fired once
+    fonts/                 Archivo variable, 35 KB
 ```
+
+### Why the entry is `app.html` and not `index.html`
+
+The source lives in `portfolio/` and the published site lives at the
+repo root. To also publish at `/portfolio/`, the built `index.html`
+has to sit in `portfolio/` next to the source without overwriting it.
+Renaming the source entry to `app.html` frees the name, and a small
+Vite plugin renames the built file back to `index.html` after the
+bundle is written.
+
+The build uses relative asset paths, so the same output is correct at
+both `/` and `/portfolio/` with no second compilation.
+
+### A bug worth recording
+
+The first version of the deploy script used the same string for the
+publish sub-path and for the source directory, and its cleanup step
+was `rm -rf "$PUBLISH_SUBDIR"`. That deleted the entire source tree
+on the first run. The script now refuses to run when the two paths
+collide, and checks that the build produced output before it copies
+anything.
