@@ -24,7 +24,7 @@
   --paper:      #F4EEE3;   /* primary text */
   --paper-soft: #A9A196;   /* secondary text, tinted warm */
   --accent:     #D98A3C;   /* the one accent */
-  --accent-dim: #8C5A28;
+  --accent-dim: #B4762F;
 
   --hairline:   rgba(244, 238, 227, 0.10);
   --hairline-2: rgba(244, 238, 227, 0.055);
@@ -484,68 +484,41 @@ section[id],
   max-width: 58ch;
 }
 
+.taglist--spaced { margin-bottom: var(--s5); }
+
+/* ── Tools as a line of type ──────────────────────────────
+   A tool is a name, not a control. No boxes, no borders, no
+   buttons. The names run as a single typographic line with a
+   thin mark between them, which is quieter than a row of chips
+   and does not pretend to be clickable.
+   ────────────────────────────────────────────────────────── */
+
 .taglist {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
+  align-items: baseline;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.taglist--spaced { margin-bottom: var(--s5); }
-
-/* ── Chips ────────────────────────────────────────────────
-   One chip language for the whole page. The same shape means
-   the same thing everywhere: a tool you can pick. The outline
-   is the resting state, the filled chip is the selection.
-   ────────────────────────────────────────────────────────── */
-
-.chip,
-.tag {
-  font: inherit;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  padding: 6px 9px;
-  border: 1px solid var(--hairline);
-  border-radius: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.7;
   color: var(--paper-soft);
-  background: transparent;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover,
-  .tag:hover {
-    border-color: var(--accent-dim);
-    color: var(--paper);
-  }
+.taglist li {
+  display: inline-flex;
+  align-items: baseline;
 }
 
-/* The selection. Filled and in the accent, so it reads at a
-   glance from across the page, not just on hover. */
-.chip--on,
-.tag--on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chip--on:hover,
-  .tag--on:hover {
-    background: var(--paper);
-    border-color: var(--paper);
-    color: var(--ink);
-  }
+/* The mark between two names. It hangs off the end of each name
+   with generous space around it, so whether the line wraps after
+   it or before it, it still reads as a separator rather than as
+   a stray character. */
+.taglist li:not(:last-child)::after {
+  content: "/";
+  margin: 0 0.7em;
+  color: var(--accent-dim);
+  font-weight: 400;
 }
 
 /* ── Stack: grouped by what each thing actually is ───────── */
@@ -565,64 +538,37 @@ section[id],
   padding-top: var(--s5);
 }
 
-.stack__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s4);
-  margin-bottom: var(--s4);
-}
-
 .stack__label {
   font-family: var(--display);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  margin: 0;
-  color: var(--paper);
-}
-
-.stack__note {
-  font-size: 0.8125rem;
-  color: var(--paper-soft);
-  margin: 0;
-  text-align: right;
-  line-height: 1.35;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 var(--s3);
+  color: var(--accent);
 }
 
 .stack__items {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
+  align-items: baseline;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* The answer to "where have I used this". It sits under the
-   stack, and it counts the roles and the projects rather than
-   listing them, so it stays one line. */
-.stack__result {
-  margin-top: var(--s7);
-  padding-top: var(--s5);
-  border-top: 1px solid var(--hairline);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s4);
-  flex-wrap: wrap;
-}
-
-.stack__result-line {
   font-size: 0.9375rem;
-  color: var(--paper-soft);
-  margin: 0;
-  line-height: 1.5;
+  line-height: 1.75;
+  color: var(--paper);
 }
 
-.stack__result-line b {
-  color: var(--accent);
-  font-weight: 600;
+.stack__items li {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.stack__items li:not(:last-child)::after {
+  content: "/";
+  margin: 0 0.7em;
+  color: var(--accent-dim);
 }
 
 /* ── Projects: two clean columns ──────────────────────────
@@ -817,8 +763,6 @@ section[id],
   }
 
   .links a,
-  .chip,
-  .tag,
   .plate__link {
     transition: none;
   }

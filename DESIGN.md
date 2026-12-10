@@ -15,9 +15,8 @@ on a deep ink ground with a warm light and film grain.
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
 | Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
 
-All content is preserved: 5 experiences, 7 projects, 39 tools,
-2 degrees. Every tool is a button, and picking one anywhere on the
-page says where it was used.
+All content is preserved: 5 experiences, 7 projects, 38 tools,
+2 degrees.
 
 ## What was cut
 
@@ -35,6 +34,11 @@ Without the header, the hero no longer needs top padding to clear it,
 so the title sits lower in the frame and the light above it does more
 work. Without the trace rail, the page no longer needs bottom padding
 to clear it either, and the last section ends where it ends.
+
+The tools went through the same treatment twice. They started as
+buttons that filtered the page, then as outlined chips that all
+promised the same thing, and they are now words in a line. The page
+has no buttons at all.
 
 ## The page grammar
 
@@ -94,8 +98,8 @@ under reduced motion.
 reads as a loading glitch. A rise past 24px reads as a slide.
 
 **One accent, and it does work.** Amber marks the dates in the ledger,
-the selected chip, the section labels, and the role line in the hero.
-It is never sprinkled as confetti.
+the section labels, the role line in the hero, and the separators
+between tools. It is never sprinkled as confetti.
 
 **Section headings are stacked, not split.** A headline left with a
 small explainer floating right is on the refuse list, and a short
@@ -113,9 +117,9 @@ the bottom of each plate so they line up across a row too.
 down one rung so it does not read as a caption, and the type sizes,
 gaps and measure all change.
 
-## The stack, and what a chip means
+## The stack, and what a tool is
 
-The 39 tools are grouped by what each one actually is, not by how it
+The 38 tools are grouped by what each one actually is, not by how it
 looks:
 
 | Group | What it holds |
@@ -125,22 +129,34 @@ looks:
 | Platforms | Where it runs: PostgreSQL, Docker, Kubernetes, GCP… |
 | Practice | What the work is about: DevOps, NLP, Statistics, Knowledge Graphs… |
 
-An earlier version sorted chips into languages, "abstract" things and
+An earlier version sorted tools into languages, "abstract" things and
 everything else, which put Databases in with the languages and filed
 NLP and Statistics under libraries. The groups were 4 items, 2 items
-and 33 items, and the split did not mean anything. Every chip now
+and 33 items, and the split did not mean anything. Every tool now
 fits exactly one group.
 
-**Every chip is a button, everywhere.** The stack chips used to be
-plain text while the chips in the experience and project lists were
-buttons, so the same shape promised two different things. Now one
-chip language covers the whole page: an outlined chip is at rest, a
-filled amber chip is selected.
+**A tool is a name, not a control.** They are set as a single line of
+type with a slash between them, not as chips. There are no borders, no
+fills, no buttons and nothing to click.
 
-Picking a chip anywhere selects that tool everywhere it appears, and
-the result line under the stack counts where it was used rather than
-listing it, so the answer stays one line: *"Python appears in 3 roles
-and 5 projects."* Clicking the same chip again clears it.
+The earlier versions made them look like controls and mostly were:
+the chips in the experience and project lists were buttons that
+filtered the stack, and the stack chips were buttons that filtered
+everything else. That was a promise the page could not keep, because
+half the same shape was inert depending on where it appeared. And a
+row of 13 bordered boxes in the middle of a page is a wall of UI
+where the rest of the page is type.
+
+So the whole interaction is gone. There are no buttons on the page
+now, only the eleven real links: the projects, the contact links and
+the trail in the hero. A tool is now just a word in a sentence, which
+is what it always was.
+
+**The separator is a slash, and it hangs off the end.** A middot
+before each name put a stray mark at the start of any wrapped line.
+A slash after each name puts it at the end of a wrapped line instead,
+where it reads as a continuation. Both are imperfect, the slash is
+the one that looks deliberate.
 
 ## Accessibility
 
@@ -152,10 +168,11 @@ and 5 projects."* Clicking the same chip again clears it.
   animation, the reveal rise and the pointer lean, but **keeps every
   piece of content at full opacity**. Nothing is hidden behind motion.
 - Tab order follows the reading order of the page.
-- Every chip is a real button with `aria-pressed`, so a screen reader
-  announces which tool is selected. The result line is a live region.
-- The selected chip is amber on ink at 7.2:1, and the resting chip
-  text is 7.8:1 on the ground. Both clear the 4.5:1 floor comfortably.
+- There are no buttons on the page. The only interactive elements are
+  the eleven real links, and every one of them has a hover,
+  focus-visible and active state.
+- Tool names are 7.8:1 on the ground and the separators are 5.3:1.
+  Both clear the 4.5:1 floor.
 
 ## Two bugs worth recording
 
@@ -186,9 +203,7 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 - No console errors, no failed requests, no horizontal overflow.
 - Zero contrast violations.
 - No cues stuck below full opacity.
-- The chip selection verified working: picking a chip in the stack
-  selects it there and highlights every occurrence in the experience
-  and project lists, and the result line counts them.
+- No buttons on the page, and every tool name is plain text.
 
 ## Files
 

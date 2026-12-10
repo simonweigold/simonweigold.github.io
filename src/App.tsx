@@ -1,5 +1,3 @@
-import { useMemo, useState } from "react";
-
 import Ground from "./components/Ground";
 import useReveal from "./hooks/useReveal";
 import {
@@ -13,23 +11,6 @@ import {
 
 export default function App() {
   useReveal();
-
-  // One skill is selected at a time. "null" is the resting state.
-  // Picking a skill anywhere on the page highlights it everywhere it
-  // appears, so the answer to "where have I used this" is one click.
-  const [selected, setSelected] = useState<string | null>(null);
-
-  const toggle = (name: string) =>
-    setSelected((cur) => (cur === name ? null : name));
-
-  // Everything the selected skill appears in, and where.
-  const usage = useMemo(() => {
-    if (!selected) return null;
-    return {
-      roles: experiences.filter((e) => e.skills.includes(selected)),
-      projects: projects.filter((p) => p.tech.includes(selected)),
-    };
-  }, [selected]);
 
   return (
     <>
@@ -93,18 +74,7 @@ export default function App() {
                   <p className="field__desc reveal reveal--d2">{exp.desc}</p>
                   <ul className="taglist reveal reveal--d3">
                     {exp.skills.map((s) => (
-                      <li key={s}>
-                        <button
-                          type="button"
-                          className={`tag${
-                            selected === s ? " tag--on" : ""
-                          }`}
-                          onClick={() => toggle(s)}
-                          aria-pressed={selected === s}
-                        >
-                          {s}
-                        </button>
-                      </li>
+                      <li key={s}>{s}</li>
                     ))}
                   </ul>
                 </div>
@@ -130,16 +100,7 @@ export default function App() {
                   <p className="plate__desc">{p.desc}</p>
                   <ul className="taglist taglist--spaced">
                     {p.tech.map((t) => (
-                      <li key={t}>
-                        <button
-                          type="button"
-                          className={`tag${selected === t ? " tag--on" : ""}`}
-                          onClick={() => toggle(t)}
-                          aria-pressed={selected === t}
-                        >
-                          {t}
-                        </button>
-                      </li>
+                      <li key={t}>{t}</li>
                     ))}
                   </ul>
                   <div className="plate__foot">
@@ -173,67 +134,15 @@ export default function App() {
               const items = skills.filter((s) => s.category === cat.key);
               return (
                 <div className="stack__group" key={cat.key}>
-                  <div className="stack__head">
-                    <h3 className="stack__label">{cat.label}</h3>
-                    <p className="stack__note">{cat.note}</p>
-                  </div>
+                  <h3 className="stack__label">{cat.label}</h3>
                   <ul className="stack__items">
                     {items.map((s) => (
-                      <li key={s.name}>
-                        <button
-                          type="button"
-                          className={`chip${
-                            selected === s.name ? " chip--on" : ""
-                          }`}
-                          onClick={() => toggle(s.name)}
-                          aria-pressed={selected === s.name}
-                        >
-                          {s.name}
-                        </button>
-                      </li>
+                      <li key={s.name}>{s.name}</li>
                     ))}
                   </ul>
                 </div>
               );
             })}
-          </div>
-
-          <div className="stack__result" role="status">
-            {selected && usage ? (
-              <>
-                <p className="stack__result-line">
-                  <b>{selected}</b> appears in{" "}
-                  {usage.roles.length === 0 && usage.projects.length === 0
-                    ? "no role or project listed here"
-                    : [
-                        usage.roles.length
-                          ? `${usage.roles.length} ${
-                              usage.roles.length === 1 ? "role" : "roles"
-                            }`
-                          : null,
-                        usage.projects.length
-                          ? `${usage.projects.length} ${
-                              usage.projects.length === 1 ? "project" : "projects"
-                            }`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" and ")}
-                  .
-                </p>
-                <button
-                  type="button"
-                  className="plate__link plate__link--button"
-                  onClick={() => setSelected(null)}
-                >
-                  Clear selection
-                </button>
-              </>
-            ) : (
-              <p className="stack__result-line">
-                Pick a tool to see where you have used it.
-              </p>
-            )}
           </div>
         </section>
 

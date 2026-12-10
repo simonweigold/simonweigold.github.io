@@ -127,28 +127,11 @@ export type SkillCategory =
 export const SKILL_CATEGORIES: {
   key: SkillCategory;
   label: string;
-  note: string;
 }[] = [
-  {
-    key: "language",
-    label: "Languages",
-    note: "The ones I write in.",
-  },
-  {
-    key: "framework",
-    label: "Frameworks",
-    note: "What I build on top of them.",
-  },
-  {
-    key: "platform",
-    label: "Platforms",
-    note: "Where it runs.",
-  },
-  {
-    key: "discipline",
-    label: "Practice",
-    note: "What the work is about.",
-  },
+  { key: "language", label: "Languages" },
+  { key: "framework", label: "Frameworks" },
+  { key: "platform", label: "Platforms" },
+  { key: "discipline", label: "Practice" },
 ];
 
 export const skills: { name: string; category: SkillCategory }[] = [
