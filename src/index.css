@@ -177,9 +177,6 @@ a { color: inherit; }
 .page {
   position: relative;
   z-index: 1;
-  /* Clears the fixed trace rail and its fade at the end of the
-     page, and keeps the last line of any section off the rail. */
-  padding-bottom: clamp(3.5rem, 9vh, 6rem);
 }
 
 .wrap {
@@ -277,104 +274,6 @@ section[id],
   text-decoration-color: var(--accent);
 }
 
-/* ── Signature move: the field trace ──────────────────────
-   A hairline rail fixed at the bottom edge, present the whole
-   page. Scroll position is the playhead. Every section the
-   visitor passes stamps a marker that stays, so by the end
-   the trace is a complete record of the journey, and the trace
-   doubles as navigation.
-   ────────────────────────────────────────────────────────── */
-
-.trace {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52px;
-  z-index: 30;
-  pointer-events: none;
-  display: flex;
-  align-items: flex-end;
-}
-
-/* A fade above the rail, so content passing behind it dissolves
-   instead of colliding with the readout. */
-.trace::before {
-  content: "";
-  position: absolute;
-  inset: -56px 0 0 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(11, 10, 9, 0.92) 0%,
-    rgba(11, 10, 9, 0.62) 42%,
-    transparent 100%
-  );
-}
-
-.trace__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.trace__label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  padding: 0 var(--gutter);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper-soft);
-  opacity: 0.62;
-  height: 52%;
-}
-
-.trace__label b {
-  font-weight: 600;
-  color: var(--paper);
-}
-
-/* The stops: section anchors that double as navigation. Each one
-   is a real button, so the trace is reachable by keyboard. */
-.trace__stops {
-  display: flex;
-  gap: clamp(0.75rem, 2vw, 1.75rem);
-  flex-wrap: wrap;
-}
-
-.trace__stop {
-  font: inherit;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--paper-soft);
-  background: none;
-  border: 0;
-  padding: 2px 0;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color 180ms var(--ease-out);
-}
-
-.trace__stop:hover { color: var(--paper); }
-
-.trace__stop[aria-current="true"] { color: var(--accent); }
-
-@media (hover: hover) and (pointer: fine) {
-  .trace__stop:hover { color: var(--accent); }
-}
-
 /* Visually hidden, still announced. */
 .sr-only {
   position: absolute;
@@ -396,8 +295,7 @@ section[id],
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--s6);
-  /* Bottom padding clears the fixed trace rail. */
-  padding-bottom: clamp(4.5rem, 9vh, 6rem);
+  padding-bottom: clamp(2rem, 6vh, 4rem);
 }
 
 .hero__title {
@@ -412,6 +310,12 @@ section[id],
 .hero__title .line {
   display: block;
   overflow: hidden;
+  /* The line box is shorter than the glyphs at this leading, which
+     is what makes the display type tight, but the descender on the
+     "g" would be sheared off by the overflow mask. Padding the
+     inner span gives the glyph room without loosening the leading
+     between the lines. */
+  padding-bottom: 0.14em;
 }
 
 .hero__title .line > span {
@@ -500,11 +404,6 @@ section[id],
   }
 
   .head { max-width: 100%; }
-
-  /* The trace rail carries the navigation on a phone, so it needs
-     the full width to stay legible. */
-  .trace__stops { gap: 0.9rem; }
-  .trace__stop { font-size: 0.5625rem; letter-spacing: 0.1em; }
 }
 
 /* ── Section heading pattern ──────────────────────────────

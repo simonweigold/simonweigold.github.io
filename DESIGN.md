@@ -10,7 +10,7 @@ on a deep ink ground with a warm light and film grain.
 | Layout | A fixed Bauhaus dashboard grid, everything on one screen | A vertical narrative: hero, work, projects, stack, links |
 | Ground | Flat `#FDFBF7` panels on `#111` | A fixed deep-ink stage: warm radial light, cold counter-light, drifting film grain |
 | Type | Inter, one weight ramp | Archivo (self-hosted variable font), display set at a tight optical tracking |
-| Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, the ground drifts and leans, a field trace records the path |
+| Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, and the ground drifts and leans |
 | Colour | Bauhaus primaries (`#E63946`, `#F4D35E`, `#1D3557`) on cream | Six roles and one accent: warm amber `#D98A3C` on `#0B0A09` |
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
 | Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
@@ -22,17 +22,19 @@ reads as a highlight rather than a dim-and-rehide.
 ## What was cut
 
 The first draft carried a fixed header with a wordmark and a section
-nav, a closing statement with a "Get in touch" label and an email
-address, a colophon reading "Grain and type", and an "Available for
-work" line that was not true.
+nav, a field trace rail fixed to the bottom of the viewport, a closing
+statement with a "Get in touch" label and an email address, a
+colophon reading "Grain and type", and an "Available for work" line
+that was not true.
 
 All of it is gone. The page now opens straight into the name, and it
-ends on the links. The trace rail at the foot carries the section
-navigation, which is what the header was doing anyway.
+ends on the links. There is no fixed chrome at all: nothing is pinned
+to the viewport, and the page is simply type on a lit ground.
 
 Without the header, the hero no longer needs top padding to clear it,
 so the title sits lower in the frame and the light above it does more
-work.
+work. Without the trace rail, the page no longer needs bottom padding
+to clear it either, and the last section ends where it ends.
 
 ## The page grammar
 
@@ -44,24 +46,24 @@ contrast does the rest.
 This grammar forbids photographic grounds, scrims, cards and
 decorative motion. Every section is type on space.
 
-## The signature move: the field trace
+## The signature move: the leaning room
 
-A hairline rail fixed at the bottom of the viewport, present for the
-whole page.
+There is no fixed chrome on the page. Nothing is pinned, nothing is
+always there. What remains is the ground, and it responds.
 
-- Scroll position is the playhead. A vertical hairline marks "now".
-- The rail draws a **real waveform of the path travelled**. The x axis
-  is time, the y axis is scroll velocity, so a fast scroll draws a
-  tall excursion and a slow read draws a low flat line. By the close,
-  the trace is a complete record of how the visitor moved.
-- Each section the visitor passes **stamps a marker that stays**, so
-  the trace accumulates into a record of the journey.
-- The markers are the section anchors, so the trace **doubles as
-  navigation**: they are real buttons, reachable by keyboard.
+- The warm key light **travels across the frame** with scroll
+  progress and dims toward the end, so the page walks through a room
+  rather than scrolling past a background.
+- The key light **leans toward the pointer**, eased rather than
+  tracked. Tracking reads as artificial; leaning reads as weight.
+- A colder, fainter counter light sits off-centre, so the ground
+  never reads as a symmetrical vignette.
+- The grain **drifts** on a stepped animation, so the ground is alive
+  without anything moving that the eye has to read.
 
-This is the one bespoke interaction on the page. It exists nowhere
-else in the kit, and it fits the subject: a computational social
-scientist leaving a record of their movement.
+The pointer lean is the one thing on the page that only exists on
+desktop. It is seasoning, not the meal: everything is still legible
+and still complete without it.
 
 ## The feeling curve
 
@@ -92,8 +94,8 @@ under reduced motion.
 reads as a loading glitch. A rise past 24px reads as a slide.
 
 **One accent, and it does work.** Amber marks the dates in the ledger,
-the primary languages in the stack, the active section on the trace,
-and the role line in the hero. It is never sprinkled as confetti.
+the primary languages in the stack, the section labels, and the role
+line in the hero. It is never sprinkled as confetti.
 
 **Section headings are stacked, not split.** A headline left with a
 small explainer floating right is on the refuse list, and a short
@@ -102,10 +104,9 @@ label alone in a wide column leaves dead space.
 **The project index fills every row.** The column spans are asymmetric
 but chosen so no row ends with an empty cell.
 
-**The phone is art-directed, not shrunk.** Below 700px the top nav
-disappears (the trace carries navigation instead), the hero steps down
-one rung so it does not read as a caption, and the type sizes, gaps
-and measure all change.
+**The phone is art-directed, not shrunk.** Below 700px the hero steps
+down one rung so it does not read as a caption, and the type sizes,
+gaps and measure all change.
 
 ## Accessibility
 
@@ -116,9 +117,7 @@ and measure all change.
 - `prefers-reduced-motion` removes the grain drift, the hero line
   animation, the reveal rise and the pointer lean, but **keeps every
   piece of content at full opacity**. Nothing is hidden behind motion.
-- Tab order is logical: content first, then the trace stops.
-- The trace stops are real buttons with `aria-current` marking the
-  active section.
+- Tab order follows the reading order of the page.
 
 ## Two bugs worth recording
 
@@ -132,6 +131,15 @@ both more robust and reads better.
 **Entity escaping.** `&nearr;` in JSX renders as the literal text
 rather than the character. The arrow is now the character itself.
 
+**A sheared descender.** The hero title is set at a `line-height` of
+0.84, which is what makes the display type tight, and each line sits
+inside an `overflow: hidden` mask for the rise animation. Together
+those two clip the tail off the "g" in Weigold.
+
+The fix is padding on the masked line rather than on the text:
+`padding-bottom: 0.14em` gives the glyph room to descend without
+loosening the leading between the two lines.
+
 ## Verification
 
 Checked with a headless Chromium walk at 24 scroll positions, at
@@ -140,8 +148,7 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 - No console errors, no failed requests, no horizontal overflow.
 - Zero contrast violations.
 - No cues stuck below full opacity.
-- The skills filter, the trace navigation and the `aria-current`
-  marking all verified working.
+- The skills filter verified working.
 
 ## Files
 
@@ -155,7 +162,6 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 │   ├── data.ts              all content, moved out of the component
 │   ├── index.css            tokens, ground, type, motion
 │   ├── components/Ground.tsx  the grain-and-light stage
-│   ├── components/FieldTrace.tsx the signature move
 │   ├── hooks/useReveal.ts   entry reveals, fired once
 │   └── fonts/               Archivo variable, 35 KB
 └── public/                  static files copied verbatim into the build

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import Ground from "./components/Ground";
-import FieldTrace from "./components/FieldTrace";
 import useReveal from "./hooks/useReveal";
 import {
   contact,
@@ -11,13 +10,6 @@ import {
   skillCategory,
   skills,
 } from "./data";
-
-const SECTIONS = [
-  { id: "work", label: "Work" },
-  { id: "projects", label: "Projects" },
-  { id: "stack", label: "Stack" },
-  { id: "elsewhere", label: "Elsewhere" },
-];
 
 export default function App() {
   useReveal();
@@ -233,8 +225,6 @@ export default function App() {
           </div>
         </section>
       </main>
-
-      <FieldTrace sections={SECTIONS} />
     </>
   );
 }
