@@ -15,7 +15,7 @@ on a deep ink ground with a warm light and film grain.
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
 | Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
 
-All content is preserved: 5 experiences, 7 projects, 38 tools,
+All content is preserved: 5 experiences, 7 projects, 59 tools,
 2 degrees.
 
 ## What was cut
@@ -37,8 +37,9 @@ to clear it either, and the last section ends where it ends.
 
 The tools went through the same treatment twice. They started as
 buttons that filtered the page, then as outlined chips that all
-promised the same thing, and they are now words in a line. The page
-has no buttons at all.
+promised the same thing, and they are now chips again but plain ones.
+The interaction went and the chips stayed. The page has no buttons
+at all.
 
 ## The page grammar
 
@@ -98,8 +99,8 @@ under reduced motion.
 reads as a loading glitch. A rise past 24px reads as a slide.
 
 **One accent, and it does work.** Amber marks the dates in the ledger,
-the section labels, the role line in the hero, and the separators
-between tools. It is never sprinkled as confetti.
+the section labels, the role line in the hero, and the language chips
+and practice chips. It is never sprinkled as confetti.
 
 **Section headings are stacked, not split.** A headline left with a
 small explainer floating right is on the refuse list, and a short
@@ -117,46 +118,40 @@ the bottom of each plate so they line up across a row too.
 down one rung so it does not read as a caption, and the type sizes,
 gaps and measure all change.
 
-## The stack, and what a tool is
+## The stack, and what a chip is
 
-The 38 tools are grouped by what each one actually is, not by how it
-looks:
+The 59 tools are listed in one flat run of chips. Each chip carries
+its category in the way it is drawn, so the categories are legible
+without the list being broken into separate blocks.
 
-| Group | What it holds |
-|---|---|
-| Languages | Python, R, JavaScript |
-| Frameworks | What gets built on top of them: FastAPI, React, PyTorch, Langchain… |
-| Platforms | Where it runs: PostgreSQL, Docker, Kubernetes, GCP… |
-| Practice | What the work is about: DevOps, NLP, Statistics, Knowledge Graphs… |
+| Chip | Category | Example |
+|---|---|---|
+| Accent border, bold | Language | Python, R, JavaScript |
+| Solid pale border | Framework | FastAPI, React, PyTorch, Langchain… |
+| Dashed faint border | Platform | PostgreSQL, Docker, Kubernetes, GCP… |
+| Washed accent fill | Practice | DevOps, NLP, Statistics, Knowledge Graphs… |
+
+A legend above the list teaches the four treatments using the same
+chip shapes, so the reader can decode the list without guessing.
 
 An earlier version sorted tools into languages, "abstract" things and
 everything else, which put Databases in with the languages and filed
 NLP and Statistics under libraries. The groups were 4 items, 2 items
 and 33 items, and the split did not mean anything. Every tool now
-fits exactly one group.
+fits exactly one category, and the four treatments replace the
+colour coding that used to be the only signal.
 
-**A tool is a name, not a control.** They are set as a single line of
-type with a slash between them, not as chips. There are no borders, no
-fills, no buttons and nothing to click.
+**A chip is a chip, and it is not a control.** There are no buttons
+on the page. The tools in the experience and project lists are chips
+too, in the same four treatments, so the page has one chip language
+rather than two.
 
 The earlier versions made them look like controls and mostly were:
 the chips in the experience and project lists were buttons that
 filtered the stack, and the stack chips were buttons that filtered
 everything else. That was a promise the page could not keep, because
-half the same shape was inert depending on where it appeared. And a
-row of 13 bordered boxes in the middle of a page is a wall of UI
-where the rest of the page is type.
-
-So the whole interaction is gone. There are no buttons on the page
-now, only the eleven real links: the projects, the contact links and
-the trail in the hero. A tool is now just a word in a sentence, which
-is what it always was.
-
-**The separator is a slash, and it hangs off the end.** A middot
-before each name put a stray mark at the start of any wrapped line.
-A slash after each name puts it at the end of a wrapped line instead,
-where it reads as a continuation. Both are imperfect, the slash is
-the one that looks deliberate.
+half the same shape was inert depending on where it appeared. So the
+interaction went and the chips stayed.
 
 ## Accessibility
 
@@ -171,8 +166,9 @@ the one that looks deliberate.
 - There are no buttons on the page. The only interactive elements are
   the eleven real links, and every one of them has a hover,
   focus-visible and active state.
-- Tool names are 7.8:1 on the ground and the separators are 5.3:1.
-  Both clear the 4.5:1 floor.
+- Chip text runs from 7.8:1 to 17.1:1 on the ground depending on the
+  category, and the practice chips sit at 14.6:1 on their wash. Every
+  treatment clears the 4.5:1 floor comfortably.
 
 ## Two bugs worth recording
 

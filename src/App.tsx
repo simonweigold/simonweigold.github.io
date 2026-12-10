@@ -6,6 +6,7 @@ import {
   education,
   experiences,
   projects,
+  skillCategory,
   skills,
 } from "./data";
 
@@ -74,7 +75,11 @@ export default function App() {
                   <p className="field__desc reveal reveal--d2">{exp.desc}</p>
                   <ul className="taglist reveal reveal--d3">
                     {exp.skills.map((s) => (
-                      <li key={s}>{s}</li>
+                      <li key={s}>
+                        <span className={`tag tag--${skillCategory(s)}`}>
+                          {s}
+                        </span>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -100,7 +105,11 @@ export default function App() {
                   <p className="plate__desc">{p.desc}</p>
                   <ul className="taglist taglist--spaced">
                     {p.tech.map((t) => (
-                      <li key={t}>{t}</li>
+                      <li key={t}>
+                        <span className={`tag tag--${skillCategory(t)}`}>
+                          {t}
+                        </span>
+                      </li>
                     ))}
                   </ul>
                   <div className="plate__foot">
@@ -130,19 +139,22 @@ export default function App() {
           </div>
 
           <div className="stack">
-            {SKILL_CATEGORIES.map((cat) => {
-              const items = skills.filter((s) => s.category === cat.key);
-              return (
-                <div className="stack__group" key={cat.key}>
-                  <h3 className="stack__label">{cat.label}</h3>
-                  <ul className="stack__items">
-                    {items.map((s) => (
-                      <li key={s.name}>{s.name}</li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+            <ul className="stack__legend">
+              {SKILL_CATEGORIES.map((c) => (
+                <li key={c.key}>
+                  <i aria-hidden="true" />
+                  {c.label}
+                </li>
+              ))}
+            </ul>
+
+            <ul className="stack__items">
+              {skills.map((s) => (
+                <li key={s.name}>
+                  <span className={`tag tag--${s.category}`}>{s.name}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

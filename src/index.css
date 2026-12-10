@@ -486,89 +486,119 @@ section[id],
 
 .taglist--spaced { margin-bottom: var(--s5); }
 
-/* ── Tools as a line of type ──────────────────────────────
-   A tool is a name, not a control. No boxes, no borders, no
-   buttons. The names run as a single typographic line with a
-   thin mark between them, which is quieter than a row of chips
-   and does not pretend to be clickable.
+/* ── Chips ────────────────────────────────────────────────
+   A tool is a chip: a small bordered box. The border and the
+   weight of the text carry the category, so the categories are
+   visible without splitting the list into separate blocks.
+   Nothing here is clickable. A chip is a way of writing a list
+   of tools, not a control.
    ────────────────────────────────────────────────────────── */
 
 .taglist {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  gap: var(--s2);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
-  line-height: 1.7;
+}
+
+.taglist--spaced { margin-bottom: var(--s5); }
+
+.tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 6px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  color: var(--paper-soft);
+  white-space: nowrap;
+}
+
+/* Four treatments, one accent. The category is carried by the
+   border and the weight of the text, never by a fill, except
+   for the one that is a practice rather than a tool. */
+.tag--language {
+  border-color: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.tag--framework {
+  border-color: rgba(244, 238, 227, 0.26);
+  color: var(--paper);
+}
+
+.tag--platform {
+  border-color: rgba(244, 238, 227, 0.13);
+  border-style: dashed;
   color: var(--paper-soft);
 }
 
-.taglist li {
-  display: inline-flex;
-  align-items: baseline;
+.tag--discipline {
+  border-color: transparent;
+  background: rgba(217, 138, 60, 0.13);
+  color: var(--paper);
 }
 
-/* The mark between two names. It hangs off the end of each name
-   with generous space around it, so whether the line wraps after
-   it or before it, it still reads as a separator rather than as
-   a stray character. */
-.taglist li:not(:last-child)::after {
-  content: "/";
-  margin: 0 0.7em;
-  color: var(--accent-dim);
-  font-weight: 400;
-}
-
-/* ── Stack: grouped by what each thing actually is ───────── */
+/* ── Stack: one list, the category is on the chip ────────── */
 
 .stack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s7) var(--gutter);
+  max-width: 64rem;
 }
 
-@media (max-width: 860px) {
-  .stack { grid-template-columns: 1fr; gap: var(--s6); }
+/* The legend teaches the reader how to read the list, using
+   the same chip treatment as the chips themselves. */
+.stack__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin: 0 0 var(--s5);
+  padding: 0;
+  list-style: none;
 }
 
-.stack__group {
-  border-top: 1px solid var(--hairline);
-  padding-top: var(--s5);
-}
-
-.stack__label {
-  font-family: var(--display);
+.stack__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin: 0 0 var(--s3);
-  color: var(--accent);
+  color: var(--paper-soft);
+}
+
+.stack__legend i {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  border: 1px solid var(--hairline);
+  flex: none;
+}
+
+.stack__legend li:nth-child(1) i { border-color: var(--accent); }
+.stack__legend li:nth-child(2) i { border-color: rgba(244, 238, 227, 0.26); }
+.stack__legend li:nth-child(3) i {
+  border-color: rgba(244, 238, 227, 0.13);
+  border-style: dashed;
+}
+.stack__legend li:nth-child(4) i {
+  border-color: transparent;
+  background: rgba(217, 138, 60, 0.13);
 }
 
 .stack__items {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  gap: var(--s2);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
-  line-height: 1.75;
-  color: var(--paper);
-}
-
-.stack__items li {
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.stack__items li:not(:last-child)::after {
-  content: "/";
-  margin: 0 0.7em;
-  color: var(--accent-dim);
 }
 
 /* ── Projects: two clean columns ──────────────────────────

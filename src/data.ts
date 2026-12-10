@@ -22,7 +22,7 @@ export const experiences: Experience[] = [
     company: "Coop Rechtsschutz",
     date: "2025 – Present",
     desc: "Helping legal professionals work more efficiently via modern web stacks and cloud infrastructure.",
-    skills: ["Python", "FastAPI", "Google ADK", "JavaScript", "Vue", "Databases", "PostgreSQL", "Knowledge Graphs", "DevOps", "Git", "Docker", "Terraform", "GCP"],
+    skills: ["Python", "FastAPI", "Google ADK", "JavaScript", "Vue", "PostgreSQL", "Knowledge Graphs", "DevOps", "Git", "Docker", "Terraform", "GCP"],
   },
   {
     id: "e2",
@@ -30,7 +30,7 @@ export const experiences: Experience[] = [
     company: "University of Lucerne",
     date: "2023 – 2025",
     desc: "Building an online platform for legal data ingestion, processing, and distribution.",
-    skills: ["Python", "FastAPI", "Databases", "PostgreSQL", "Airtable", "Azure", "SCRUM"],
+    skills: ["Python", "FastAPI", "PostgreSQL", "Airtable", "Azure", "SCRUM"],
   },
   {
     id: "e3",
@@ -38,7 +38,7 @@ export const experiences: Experience[] = [
     company: "University of Lucerne",
     date: "2024",
     desc: "Applied BERT to research digital payments from a sociological perspective.",
-    skills: ["Python", "PyTorch", "Data Science", "NLP", "BERT", "Databases", "PostgreSQL", "DevOps", "Azure"],
+    skills: ["Python", "PyTorch", "Data Science", "NLP", "BERT", "PostgreSQL", "DevOps", "Azure"],
   },
   {
     id: "e4",
@@ -158,13 +158,26 @@ export const skills: { name: string; category: SkillCategory }[] = [
   { name: "Shiny", category: "framework" },
   { name: "React", category: "framework" },
   { name: "Nuxt", category: "framework" },
+  { name: "Nuxt.JS", category: "framework" },
   { name: "Vue", category: "framework" },
   { name: "Express", category: "framework" },
+  { name: "Node", category: "framework" },
+  { name: "Streamlit", category: "framework" },
+  { name: "BERT", category: "framework" },
+  { name: "BERTopic", category: "framework" },
+  { name: "roBERTa", category: "framework" },
+  { name: "HuggingFace", category: "framework" },
+  { name: "NLTK", category: "framework" },
+  { name: "VADER", category: "framework" },
+  { name: "GPT", category: "framework" },
 
   // Platforms
   { name: "PostgreSQL", category: "platform" },
   { name: "SQL Server", category: "platform" },
   { name: "MongoDB", category: "platform" },
+  { name: "Airtable", category: "platform" },
+  { name: "Supabase", category: "platform" },
+  { name: "Spotify API", category: "platform" },
   { name: "Terraform", category: "platform" },
   { name: "Git", category: "platform" },
   { name: "Docker", category: "platform" },
@@ -179,11 +192,21 @@ export const skills: { name: string; category: SkillCategory }[] = [
   { name: "NLP", category: "discipline" },
   { name: "Network Analysis", category: "discipline" },
   { name: "Statistics", category: "discipline" },
+  { name: "Regression", category: "discipline" },
+  { name: "SNA", category: "discipline" },
   { name: "Knowledge Graphs", category: "discipline" },
+  { name: "Data Visualization", category: "discipline" },
+  { name: "Quantitative Research", category: "discipline" },
+  { name: "Market Analysis", category: "discipline" },
+  { name: "SPSS", category: "discipline" },
+  { name: "VBA", category: "discipline" },
+  { name: "SCRUM", category: "discipline" },
 ];
 
 export const skillNames: string[] = skills.map((s) => s.name);
 
+/** The category of a tool. Anything not in the list is a practice,
+    which is the safest default for a name that is not a tool. */
 export const skillCategory = (s: string): SkillCategory =>
   skills.find((x) => x.name === s)?.category ?? "discipline";
 
