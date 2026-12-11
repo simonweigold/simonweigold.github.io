@@ -3,52 +3,45 @@ import { useEffect, useRef } from "react";
 /**
  * A figure that travels through the document.
  *
- * It is not decoration and it is not a scroll progress bar. It
- * is a character with a route, and the route is written in terms
- * of the page's own content:
+ * Two independent things are going on, and keeping them apart is
+ * the whole design:
  *
- *   1. It runs right along the line of the role, and waits at the
- *      far end of that line.
- *   2. When the work heading comes into view it drops to the
- *      right end of the work heading's line and waits there.
- *   3. It drops again to the right end of the projects heading,
- *      then runs left across the whole line, past the text, and
- *      goes into the tunnel behind it.
+ *   1. The scroll decides **which line** the figure is on. It has
+ *      nothing else to say.
+ *
+ *   2. Time decides **where along that line** the figure is. It
+ *      runs left to right, or right to left, on its own clock,
+ *      entirely independent of the reader's scrolling.
+ *
+ * So scrolling fast does not make the figure sprint. Scrolling
+ * slowly does not make it creep. It moves because it moves.
+ *
+ * The route it follows is in terms of the page's own content:
+ *
+ *   1. It runs right along the line of the role.
+ *   2. It drops to the work heading's line and runs left across it.
+ *   3. It drops to the projects heading's line and runs right, then
+ *      back left, and goes into the tunnel behind the text.
  *   4. It comes out of the tunnel at the stack heading and runs
- *      right, and waits.
- *
- * The lanes are measured from the headings themselves, so the
- * figure always runs exactly beside the text it belongs to, at any
- * viewport width.
- *
- * Every stage is timed against the heading it belongs to, so the
- * figure is always on the screen with the text it is travelling
- * along. The position is derived from the scroll position rather
- * than accumulated, so it is always consistent with the page no
- * matter how the reader arrives at a given point.
+ *      right.
  */
 
 type Lane = "role" | "work" | "projects" | "stack";
 
-const LANES: Lane[] = ["role", "work", "projects", "stack"];
+/** How long one end-to-end pass along a line takes, in seconds. */
+const PASS = 9;
 
-type Placement = {
-  lane: Lane;
-  /** Where on the line the figure is, 0 at the left, 1 at the right. */
-  t: number;
-  visible: boolean;
-  running: boolean;
-  /** 0 to 1, the fall between two lines. */
-  fall: number;
-};
+/** How long the figure rests at the end of a line before turning. */
+const REST = 1.6;
 
 export default function Figure() {
-  const ref = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const host = hostRef.current;
+    if (!host) return;
 
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
     // ── The anchors ───────────────────────────────────────
@@ -68,26 +61,18 @@ export default function Figure() {
       stack: findHeading("The tools"),
     };
 
-    /**
-     * The line the figure runs along, in document coordinates.
-     *
-     * A heading is a block of text, so its box is wider and taller
-     * than the line of type the figure belongs to. The first line
-     * of text is measured with a Range over the first text node,
-     * which gives the actual line the figure runs on, and how far
-     * along that line the text reaches.
-     *
-     * The horizontal measurements are cached, because the text
-     * rewraps when the web font loads and when the heading is
-     * balanced, and a lane that changed under the figure would
-     * send it backwards. Only the vertical position is measured
-     * live, since that is what has to follow the scroll.
-     */
+    // ── The lanes ─────────────────────────────────────────
+    //
+    // The horizontal measurements are cached, because the text
+    // rewraps when the web font lands and when the heading is
+    // balanced, and a lane that changed under the figure would
+    // send it backwards. Only the vertical position is measured
+    // live, since that is what has to follow the scroll.
     const widths = new Map<Lane, { left: number; end: number }>();
 
     const measureWidths = () => {
       widths.clear();
-      for (const lane of LANES) {
+      for (const lane of Object.keys(anchors) as Lane[]) {
         const anchor = anchors[lane];
         if (!anchor) continue;
 
@@ -99,7 +84,8 @@ export default function Figure() {
           const range = document.createRange();
           range.selectNodeContents(first);
           const rects = range.getClientRects();
-          const rect = rects.length > 0 ? rects[0] : range.getBoundingClientRect();
+          const rect =
+            rects.length > 0 ? rects[0] : range.getBoundingClientRect();
           left = rect.left;
           end = rect.right;
         } else {
@@ -113,9 +99,7 @@ export default function Figure() {
 
     measureWidths();
 
-    /**
-     * The vertical position of the line, in document coordinates.
-     */
+    /** The vertical position of the line, in document coordinates. */
     const topOf = (lane: Lane) => {
       const anchor = anchors[lane];
       if (!anchor) return null;
@@ -143,131 +127,88 @@ export default function Figure() {
       return 1 - (line.top - window.scrollY) / window.innerHeight;
     };
 
-    // ── The route ─────────────────────────────────────────
+    // ── Which line the figure is on ───────────────────────
     //
-    // Each stage is measured against its own line. A run starts
-    // when its line reaches the reading line, and completes when
-    // the line reaches the top of the viewport, so the figure is
-    // always on the screen with the text it belongs to.
+    // This is the only thing the scroll decides. The line changes
+    // when the next heading rises past the reading line, and the
+    // figure falls to the new one.
     //
     // The reading line is where a heading sits comfortably in the
     // lower half of the screen.
     const READ = 0.45;
-    const TOP = 0.92;
 
-    /**
-     * Where the line has to be before the figure sets off. The
-     * figure waits at the start of its lane until the line
-     * reaches this point, so nothing moves until the reader
-     * moves.
-     */
-    const START = 0.55;
+    /** The direction the figure runs on each line. */
+    const DIRECTION: Record<Lane, 1 | -1> = {
+      role: 1,
+      work: -1,
+      projects: 1,
+      stack: 1,
+    };
 
-    /**
-     * Where the line is when the figure arrives at the far end of
-     * its lane. This is past the top of the screen, so the figure
-     * is still travelling while the text it belongs to has gone.
-     */
-    const END = 1.35;
-
-    /**
-     * How far along its lane the figure is, as its line travels
-     * from the start of the run to the end of it. A line's
-     * position rises as the reader scrolls, so the result goes
-     * from 0 at the start of the run to 1 at the end.
-     *
-     * The run is deliberately longer than the line's journey from
-     * the reading line to the top of the screen. A figure that
-     * keeps pace with the text reads as glued to it; one that lags
-     * behind reads as travelling along it.
-     */
-    const runFrom = (a: number) => clamp01((a - START) / (END - START));
-
-    const route = (): Placement => {
-      const aRole = at("role");
+    const laneFor = (): Lane => {
       const aWork = at("work");
       const aProj = at("projects");
       const aStack = at("stack");
+      if (aWork < READ) return "role";
+      if (aProj < READ) return "work";
+      if (aStack < READ) return "projects";
+      return "stack";
+    };
 
-      // 1. The hero. It runs right along the role line, from
-      //    where the words end to the far end of the line, and
-      //    waits there.
-      if (aWork < READ) {
-        // It sets off once the line is at the start of the
-        // reading zone, and arrives at the far end as the line
-        // goes off the top.
-        const run = runFrom(aRole);
-        return {
-          lane: "role",
-          t: run,
-          visible: true,
-          running: run > 0 && run < 1,
-          fall: 0,
-        };
+    // ── The movement along the line ────────────────────────
+    //
+    // A pass is the figure crossing its whole lane, then resting
+    // at the far end, then crossing back. It runs on its own
+    // clock and has nothing to do with the scroll.
+    //
+    // Each lane has its own clock, so switching lanes does not
+    // restart the figure's motion: it carries on from wherever it
+    // happened to be.
+    const clock = new Map<Lane, number>();
+
+    /** Where along its lane the figure is, 0 at the left, 1 at the right. */
+    const positionOn = (lane: Lane, now: number) => {
+      // Under reduced motion the figure holds still. It still changes
+      // line when the reader scrolls, so the route is still legible,
+      // but it does not travel.
+      if (reduce) return 0.5;
+
+      const cycle = PASS * 2 + REST * 2;
+      const elapsed = (now / 1000 + (clock.get(lane) ?? 0)) % cycle;
+
+      // Outbound, rest, inbound, rest.
+      if (elapsed < PASS) {
+        const dir = DIRECTION[lane];
+        return dir === 1 ? elapsed / PASS : 1 - elapsed / PASS;
       }
-
-      // 2. The work section. It drops to the right end of the
-      //    work heading's line and waits there.
-      if (aProj < READ) {
-        // The fall happens as the work heading rises into place.
-        const fall = clamp01((aWork - READ) / (READ - TOP));
-        return {
-          lane: "work",
-          t: 1,
-          visible: true,
-          running: false,
-          fall,
-        };
+      if (elapsed < PASS + REST) {
+        return DIRECTION[lane] === 1 ? 1 : 0;
       }
-
-      // 3. The projects section. It drops to the right end of
-      //    that line, then runs left across it, into the text and
-      //    under it, and keeps going until it is behind the
-      //    words.
-      if (aStack < READ) {
-        // The fall happens as the projects heading rises into
-        // place. The run left happens over the rest of the
-        // heading's journey up the screen, and beyond it, so the
-        // figure is still travelling after the text has gone.
-        const fall = clamp01((aProj - READ) / (READ - TOP));
-        const run = runFrom(aProj);
-        return {
-          lane: "projects",
-          // 1 is the right end of the lane. The run goes well
-          // past 0 so the figure crosses the whole of the text
-          // and carries on under it.
-          t: 1 - run * 1.6,
-          visible: run < 0.72,
-          running: run > 0,
-          fall,
-        };
+      if (elapsed < PASS * 2 + REST) {
+        const p = (elapsed - PASS - REST) / PASS;
+        return DIRECTION[lane] === 1 ? 1 - p : p;
       }
+      return DIRECTION[lane] === 1 ? 0 : 1;
+    };
 
-      // 4. The stack section. It comes out from under the text
-      //    and runs right along the line.
-      // 4. The stack section. It comes out from under the text
-      //    and runs right along the line.
-      //
-      //    This is the last section on the page, so its line never
-      //    gets far enough up for the long run to finish. It gets
-      //    its own, shorter window so it arrives before the end.
-      const run = clamp01((aStack - START) / (1.05 - START));
-      return {
-        lane: "stack",
-        // It starts under the text and comes out of it.
-        t: -0.25 + run * 1.25,
-        visible: true,
-        running: run < 1,
-        fall: 0,
-      };
+    /** Whether the figure is moving right now, or resting. */
+    const isRunning = (lane: Lane, now: number) => {
+      if (reduce) return false;
+      const cycle = PASS * 2 + REST * 2;
+      const elapsed = (now / 1000 + (clock.get(lane) ?? 0)) % cycle;
+      return elapsed < PASS || (elapsed >= PASS + REST && elapsed < PASS * 2 + REST);
     };
 
     // ── Apply ─────────────────────────────────────────────
-    const apply = () => {
-      const state = route();
-      const line = topOf(state.lane);
-      const w = widths.get(state.lane);
-      if (!line || !w) return;
+    let lane: Lane = laneFor();
+    let fall = 0;
+    let fallFrom = 0;
+    let switchedAt = 0;
+
+    const apply = (now: number) => {
+      const w = widths.get(lane);
+      const line = topOf(lane);
+      if (!w || !line) return;
 
       const wrap = document.querySelector<HTMLElement>(".wrap");
       const wrapRect = wrap?.getBoundingClientRect();
@@ -279,7 +220,10 @@ export default function Figure() {
       const gap = 26;
       const left = w.end + gap;
       const right = wrapRect ? wrapRect.right : window.innerWidth;
-      const x = left + (right - left) * state.t;
+      const span = right - left;
+
+      const t = positionOn(lane, now);
+      const x = left + span * t;
 
       // The figure sits on the line, not above it. It is centred
       // on the text's own line height, so it reads as being on the
@@ -289,48 +233,31 @@ export default function Figure() {
       // While the figure is falling between two lines it starts
       // from the line it came from and lands on the new one, so
       // the drop reads as a fall rather than a jump.
-      if (state.fall > 0 && state.fall < 1) {
-        const from = fromLane[state.lane];
-        const fromLine = from ? topOf(from) : null;
-        if (fromLine) {
-          const fromY = fromLine.top + fromLine.height / 2;
-          const ease = state.fall * state.fall * (3 - 2 * state.fall);
-          y = fromY + (y - fromY) * ease;
-        }
+      if (fall > 0 && fall < 1) {
+        const ease = fall * fall * (3 - 2 * fall);
+        y = fallFrom + (y - fallFrom) * ease;
       }
 
       // ── The tunnel ──────────────────────────────────────
       //
       // Running left, the figure reaches the text and goes
       // behind it, under the words, and keeps going until it is
-      // off the left of them. Coming out the other side, it
-      // arrives at the end of the text and becomes visible as it
-      // clears the last letter.
-      //
-      // While the figure is over the words it is dimmed and
-      // pushed under the content layer, so it reads as slipping
-      // away behind them rather than as passing over them.
+      // off the left of them.
       const textStart = w.left;
       const textEnd = w.end;
 
       // How far the figure is past the text it is going under.
-      // Running left, that is the distance from its left edge to
-      // the start of the words. Running right, it is the distance
-      // from the end of the words to its left edge.
       const past =
-        state.lane === "projects"
+        lane === "work"
           ? textStart - x
-          : state.lane === "stack"
+          : lane === "projects"
           ? textEnd - x
           : Infinity;
 
       // The figure is also over the words when it is between the
       // start and the end of them, whether it is going left or
       // right.
-      const over =
-        x > textStart && x < textEnd
-          ? 1
-          : 0;
+      const over = x > textStart && x < textEnd ? 1 : 0;
 
       const depth = Math.max(
         Number.isFinite(past) ? clamp01(past / 70) : 0,
@@ -338,64 +265,78 @@ export default function Figure() {
       );
 
       if (depth > 0) {
-        el.style.opacity = String(1 - depth);
-        el.style.zIndex = depth > 0.5 ? "0" : "3";
-        el.dataset.tunnel = "true";
+        host.style.opacity = String(1 - depth);
+        host.style.zIndex = depth > 0.5 ? "0" : "3";
+        host.dataset.tunnel = "true";
       } else {
-        el.style.opacity = "1";
-        el.style.zIndex = "3";
-        el.dataset.tunnel = "false";
+        host.style.opacity = "1";
+        host.style.zIndex = "3";
+        host.dataset.tunnel = "false";
       }
 
-      if (!state.visible) el.style.opacity = "0";
-
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      el.dataset.running = state.running ? "true" : "false";
+      host.dataset.running = isRunning(lane, now) ? "true" : "false";
+      host.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     };
 
-    // Which line each line is fallen from.
-    const fromLane: Partial<Record<Lane, Lane>> = {
-      work: "role",
-      projects: "work",
-      stack: "projects",
+    // ── The loop ──────────────────────────────────────────
+    //
+    // The scroll is read to decide the line. The clock is read to
+    // decide the movement. They are separate.
+    let last = performance.now();
+
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+
+      // The scroll decides the line.
+      const next = laneFor();
+      if (next !== lane) {
+        // The figure falls from the line it was on to the new one.
+        const from = topOf(lane);
+        lane = next;
+        fallFrom = from ? from.top + from.height / 2 : 0;
+        fall = 0.0001;
+        switchedAt = now;
+      }
+
+      // The fall takes a moment, and then the movement carries on
+      // from wherever the figure was on the new line.
+      if (fall > 0) {
+        fall = Math.min(1, fall + dt / 0.45);
+        if (fall >= 1) {
+          fall = 0;
+          // The clock for the new line is set so the figure picks up
+          // from the position it would have had, so it does not
+          // jump.
+          clock.set(
+            lane,
+            (clock.get(lane) ?? 0) + (now - switchedAt) / 1000,
+          );
+        }
+      }
+
+      apply(now);
     };
 
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        apply();
-      });
-    };
+    requestAnimationFrame(frame);
 
     // A resize changes how the text breaks, so the lanes have to be
     // measured again.
-    const onResize = () => {
-      measureWidths();
-      onScroll();
-    };
-
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const onResize = () => measureWidths();
     window.addEventListener("resize", onResize);
 
     // The web font lands after the first paint and changes how the
     // text breaks, so the lanes are measured again once it is in.
-    document.fonts?.ready.then(() => {
-      measureWidths();
-      apply();
-    });
+    document.fonts?.ready.then(() => measureWidths());
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);
 
   return (
-    <div className="figure" ref={ref} aria-hidden="true">
+    <div className="figure" ref={hostRef} aria-hidden="true">
       <span className="figure__body" />
     </div>
   );
