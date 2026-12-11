@@ -78,10 +78,10 @@ the route is written in terms of the page's own content:
 
 | Stage | What it does |
 |---|---|
-| The role line | Runs right, along the line of "Software Engineer & Computational Social Scientist" |
-| The work line | Drops to "Five years moving between data, law and the web." and runs left |
-| The projects line | Drops to "Things built to answer a question." and runs right, then back left, and goes into the tunnel behind the text |
-| The stack line | Comes out of the tunnel at "The tools, and where they came from." and runs right |
+| The role line | Runs right, along the line of "Software Engineer & Computational Social Scientist", to the far end, and waits there |
+| The work line | Drops to the right end of "Five years moving between data, law and the web." and stays there |
+| The projects line | Drops to the right end of "Things built to answer a question.", then runs left across the whole line, past the start of the text, and keeps going until it has disappeared into the tunnel behind the words |
+| The stack line | Comes out of the tunnel at "The tools, and where they came from." and runs right, and waits |
 
 **The lanes are measured from the headings themselves.** The figure
 runs exactly beside the text it belongs to, at any viewport width,
@@ -115,19 +115,24 @@ The scroll decides only *which line* the figure is on. The line
 changes when the next heading rises past the reading line, and the
 figure falls to the new one. That is all the scroll says.
 
-The movement *along* the line runs on its own clock. The figure
-crosses its lane, rests at the far end for a moment, crosses back,
-and keeps doing that whether or not anyone is scrolling. Scrolling
-fast does not make it sprint and scrolling slowly does not make it
-creep. It moves because it moves.
+The movement *along* the line runs on its own clock. Each line has
+one destination and one trip: the figure goes there and stays. It
+does not pace back and forth. Scrolling fast does not make it
+sprint and scrolling slowly does not make it creep. It moves
+because it moves.
 
-Each line has its own clock, so switching lines does not restart the
-figure's motion. It carries on from wherever it happened to be, and
-the fall between lines is a separate vertical move on top of it.
+A trip starts when the figure arrives on a line, not when the page
+loads, so a line the reader has not reached yet has not begun to
+move. Leaving a line gives up its trip, so a line scrolled past on
+the way down has not used up its journey before the reader saw it.
 
-Under reduced motion it holds still and only changes line when the
-reader scrolls, so the route stays legible without anything moving
-on its own.
+The last heading on the page never reaches the reading line,
+because there is no scroll left by the time it gets there, so the
+final line takes over as soon as its heading is on screen at all.
+
+Under reduced motion the figure does not travel. It still changes
+line when the reader scrolls, so the route stays legible without
+anything moving on its own.
 
 **The tunnel is a real depth cue.** Whenever the figure is over the
 words, or past them, it is dimmed and pushed under the content layer,

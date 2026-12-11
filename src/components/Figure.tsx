@@ -10,29 +10,32 @@ import { useEffect, useRef } from "react";
  *      nothing else to say.
  *
  *   2. Time decides **where along that line** the figure is. It
- *      runs left to right, or right to left, on its own clock,
- *      entirely independent of the reader's scrolling.
+ *      makes one trip and stays where it got to.
  *
  * So scrolling fast does not make the figure sprint. Scrolling
  * slowly does not make it creep. It moves because it moves.
  *
  * The route it follows is in terms of the page's own content:
  *
- *   1. It runs right along the line of the role.
- *   2. It drops to the work heading's line and runs left across it.
- *   3. It drops to the projects heading's line and runs right, then
- *      back left, and goes into the tunnel behind the text.
+ *   1. It runs right along the line of the role, to the far end,
+ *      and waits there.
+ *
+ *   2. When the work heading comes into view it drops to the right
+ *      end of that line and stays there.
+ *
+ *   3. It drops again to the right end of the projects heading,
+ *      then runs left across the whole line, past the start of the
+ *      text, and keeps going until it has disappeared into a tunnel
+ *      behind the words.
+ *
  *   4. It comes out of the tunnel at the stack heading and runs
- *      right.
+ *      right, and waits.
  */
 
 type Lane = "role" | "work" | "projects" | "stack";
 
-/** How long one end-to-end pass along a line takes, in seconds. */
-const PASS = 9;
-
-/** How long the figure rests at the end of a line before turning. */
-const REST = 1.6;
+/** How long one trip along a line takes, in seconds. */
+const TRIP_SECONDS = 6;
 
 export default function Figure() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -137,73 +140,94 @@ export default function Figure() {
     // lower half of the screen.
     const READ = 0.45;
 
-    /** The direction the figure runs on each line. */
-    const DIRECTION: Record<Lane, 1 | -1> = {
-      role: 1,
-      work: -1,
-      projects: 1,
-      stack: 1,
+    /**
+     * The last heading on the page never reaches the reading line,
+     * because there is no scroll left by the time it gets there.
+     * So the final line takes over as soon as its heading is on
+     * screen at all.
+     */
+    const lastLane = (): Lane => {
+      const aWork = at("work");
+      const aProj = at("projects");
+      if (aWork < READ) return "role";
+      if (aProj < READ) return "work";
+      return "projects";
     };
 
     const laneFor = (): Lane => {
-      const aWork = at("work");
-      const aProj = at("projects");
       const aStack = at("stack");
-      if (aWork < READ) return "role";
-      if (aProj < READ) return "work";
-      if (aStack < READ) return "projects";
-      return "stack";
+      // The stack heading is visible in the lower half of the
+      // screen once it is within the viewport at all.
+      if (aStack > -0.35) return "stack";
+      return lastLane();
     };
 
-    // ── The movement along the line ────────────────────────
-    //
-    // A pass is the figure crossing its whole lane, then resting
-    // at the far end, then crossing back. It runs on its own
-    // clock and has nothing to do with the scroll.
-    //
-    // Each lane has its own clock, so switching lanes does not
-    // restart the figure's motion: it carries on from wherever it
-    // happened to be.
-    const clock = new Map<Lane, number>();
-
-    /** Where along its lane the figure is, 0 at the left, 1 at the right. */
-    const positionOn = (lane: Lane, now: number) => {
-      // Under reduced motion the figure holds still. It still changes
-      // line when the reader scrolls, so the route is still legible,
-      // but it does not travel.
-      if (reduce) return 0.5;
-
-      const cycle = PASS * 2 + REST * 2;
-      const elapsed = (now / 1000 + (clock.get(lane) ?? 0)) % cycle;
-
-      // Outbound, rest, inbound, rest.
-      if (elapsed < PASS) {
-        const dir = DIRECTION[lane];
-        return dir === 1 ? elapsed / PASS : 1 - elapsed / PASS;
-      }
-      if (elapsed < PASS + REST) {
-        return DIRECTION[lane] === 1 ? 1 : 0;
-      }
-      if (elapsed < PASS * 2 + REST) {
-        const p = (elapsed - PASS - REST) / PASS;
-        return DIRECTION[lane] === 1 ? 1 - p : p;
-      }
-      return DIRECTION[lane] === 1 ? 0 : 1;
+    /**
+     * How the figure behaves on each line.
+     *
+     * `from` and `to` are positions along the lane, where 0 is the
+     * start of the lane, just after the words, and 1 is the far
+     * end of the content column. A negative `to` is past the start,
+     * under the text.
+     */
+    const behaviour: Record<
+      Lane,
+      { from: number; to: number; moves: boolean }
+    > = {
+      // Runs left to right, to the far end, and waits there.
+      role: { from: 0, to: 1, moves: true },
+      // Is already at the far end of its line, so it stays there.
+      work: { from: 1, to: 1, moves: false },
+      // Runs from the far end, leftwards, past the start of the
+      // text and on into the tunnel behind it.
+      projects: { from: 1, to: -0.55, moves: true },
+      // Comes out of the tunnel and runs right, to the far end.
+      stack: { from: -0.55, to: 1, moves: true },
     };
 
-    /** Whether the figure is moving right now, or resting. */
-    const isRunning = (lane: Lane, now: number) => {
-      if (reduce) return false;
-      const cycle = PASS * 2 + REST * 2;
-      const elapsed = (now / 1000 + (clock.get(lane) ?? 0)) % cycle;
-      return elapsed < PASS || (elapsed >= PASS + REST && elapsed < PASS * 2 + REST);
+    /**
+     * How far through its trip the figure is on each line. A trip
+     * is made once. When it is finished the figure stays where it
+     * got to.
+     */
+    const progress = new Map<Lane, number>();
+    const started = new Map<Lane, number>();
+
+    /** Where along its lane the figure is. */
+    const positionOn = (lane: Lane, now: number): number => {
+      const rule = behaviour[lane];
+
+      // Under reduced motion the figure does not travel. It still
+      // changes line when the reader scrolls, so the route stays
+      // legible.
+      if (reduce) return rule.from;
+
+      if (!started.has(lane)) {
+        // The trip starts when the figure arrives on this line,
+        // not when the page loads, so a line the reader has not
+        // reached yet has not started moving.
+        started.set(lane, now);
+        progress.set(lane, 0);
+      }
+
+      const p = clamp01((now - (started.get(lane) ?? now)) / (TRIP_SECONDS * 1000));
+      progress.set(lane, p);
+
+      return rule.from + (rule.to - rule.from) * p;
+    };
+
+    /** Whether the figure is still making its trip. */
+    const isRunning = (lane: Lane): boolean => {
+      const rule = behaviour[lane];
+      if (!rule.moves || reduce) return false;
+      const p = progress.get(lane) ?? 0;
+      return p < 1;
     };
 
     // ── Apply ─────────────────────────────────────────────
     let lane: Lane = laneFor();
     let fall = 0;
     let fallFrom = 0;
-    let switchedAt = 0;
 
     const apply = (now: number) => {
       const w = widths.get(lane);
@@ -240,29 +264,31 @@ export default function Figure() {
 
       // ── The tunnel ──────────────────────────────────────
       //
-      // Running left, the figure reaches the text and goes
-      // behind it, under the words, and keeps going until it is
-      // off the left of them.
+      // Running left on the projects line, the figure reaches
+      // the text and goes behind it, under the words, and keeps
+      // going until it has disappeared off the left of them.
+      //
+      // On the stack line it comes back out from under the text,
+      // so it is hidden while it is behind the words and visible
+      // once it has cleared them.
       const textStart = w.left;
       const textEnd = w.end;
 
-      // How far the figure is past the text it is going under.
-      const past =
-        lane === "work"
-          ? textStart - x
-          : lane === "projects"
-          ? textEnd - x
-          : Infinity;
+      let depth = 0;
 
-      // The figure is also over the words when it is between the
-      // start and the end of them, whether it is going left or
-      // right.
-      const over = x > textStart && x < textEnd ? 1 : 0;
-
-      const depth = Math.max(
-        Number.isFinite(past) ? clamp01(past / 70) : 0,
-        over,
-      );
+      if (lane === "projects") {
+        // How far past the text it has gone under.
+        const past = textStart - x;
+        // It is also over the words while it is crossing them.
+        const over = x > textStart && x < textEnd ? 1 : 0;
+        depth = Math.max(clamp01(past / 70), over);
+      } else if (lane === "stack") {
+        // Hidden while it is still behind the text, visible once
+        // it has cleared the last letter.
+        const behind = x < textEnd ? clamp01((textEnd - x) / 70) : 0;
+        const over = x > textStart && x < textEnd ? 1 : 0;
+        depth = Math.max(behind, over);
+      }
 
       if (depth > 0) {
         host.style.opacity = String(1 - depth);
@@ -274,7 +300,7 @@ export default function Figure() {
         host.dataset.tunnel = "false";
       }
 
-      host.dataset.running = isRunning(lane, now) ? "true" : "false";
+      host.dataset.running = isRunning(lane) ? "true" : "false";
       host.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     };
 
@@ -297,23 +323,24 @@ export default function Figure() {
         lane = next;
         fallFrom = from ? from.top + from.height / 2 : 0;
         fall = 0.0001;
-        switchedAt = now;
+
+        // Arriving on a line starts its trip. A line the figure
+        // has not been on yet has not begun to move, so the trip
+        // begins when the reader reaches it rather than when the
+        // page loaded.
+        //
+        // Leaving a line gives up its trip, so coming back to it
+        // starts it again. Otherwise a line scrolled past on the
+        // way down would have used up its journey before the
+        // reader ever saw it.
+        started.set(lane, now);
+        progress.set(lane, 0);
       }
 
-      // The fall takes a moment, and then the movement carries on
-      // from wherever the figure was on the new line.
+      // The fall takes a moment.
       if (fall > 0) {
         fall = Math.min(1, fall + dt / 0.45);
-        if (fall >= 1) {
-          fall = 0;
-          // The clock for the new line is set so the figure picks up
-          // from the position it would have had, so it does not
-          // jump.
-          clock.set(
-            lane,
-            (clock.get(lane) ?? 0) + (now - switchedAt) / 1000,
-          );
-        }
+        if (fall >= 1) fall = 0;
       }
 
       apply(now);
