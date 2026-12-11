@@ -265,6 +265,36 @@ without anything moving on its own.
 
 Off screen, or inside a word, nothing is drawn.
 
+## The favicon
+
+"SW" on the page's own ground. The tile is not a black slab: it is
+the ground the page is set on, pulled into a square, with the warm
+key light from the upper left, the faint cold counter-light low on
+the right, and grain where the icon is big enough for grain to read
+as grain. The light is a little brighter than on the page, because
+the page has a viewport to fill and an icon has a few hundred pixels.
+
+The letters are Archivo at 700 in paper, the outline taken from the
+site's own font file, so the icon needs no web font, which a favicon
+cannot load.
+
+**The full stop is there when there is room for it.** On the home
+screen icons the mark is "SW.", with the stop as an amber dot: every
+heading ends in a full stop, and the dot is the shape the runner grew
+out of. In a browser tab, two letters and a dot do not fit: at 16 px
+the dot is one blurred pixel. The tab sizes are "SW" alone.
+
+**The tracking is optically sized.** The home screen icons use the
+headings' -0.035em. The tab sizes are set looser, because at 16 px
+tight letters run into one shape.
+
+The home screen icons are full bleed, because iOS and Android cut
+their own shape, and the mark stays inside the safe zone a maskable
+icon may be cropped to.
+
+`scripts/generate-favicon.py` draws every size from the font;
+`--mark` takes another mark, such as `S.`.
+
 ## The feeling curve
 
 ```
