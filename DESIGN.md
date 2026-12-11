@@ -90,22 +90,39 @@ position. The line is the *first line of text*, measured with a Range
 over the heading's first text node, and the figure is centred on that
 line's own height, so it sits on the same baseline as the words.
 
+**The lane runs from where the words end to the right edge of the
+content column.** The figure is never to the left of the text and
+never on top of it. It starts where the last letter of the line
+stops, so it reads as something that arrived after the words rather
+than something sitting in the margin.
+
+**The horizontal measurements are cached.** The text rewraps when the
+web font lands and when the heading is balanced, and a lane that
+changed under the figure would send it backwards. The lanes are
+measured once, again when the fonts are ready, and again on resize.
+Only the vertical position is measured live, since that is what has
+to follow the scroll.
+
 **The figure is absolutely positioned in the document, not fixed to
 the viewport.** A fixed figure would slide against the page; it has
 to travel with the text it runs along. This is the difference
 between a figure that is on the line and one that is next to it.
 
-**Every stage is timed against its own line.** A run starts when
-the line reaches the reading line and completes when the line
-reaches the top of the viewport. The position is derived from the
-scroll position rather than accumulated, so it is always consistent
-with the page no matter how the reader arrives at a given point, and
-scrolling back up runs the route backwards.
+**Every stage is timed against its own line.** A run starts when the
+line reaches the reading zone and completes well after it has gone off
+the top of the screen. The run is deliberately longer than the line's
+own journey: a figure that keeps pace with the text reads as glued to
+it, and one that lags behind reads as travelling along it. The
+position is derived from the scroll position rather than accumulated,
+so it is always consistent with the page no matter how the reader
+arrives at a given point, and scrolling back up runs the route
+backwards.
 
-**The tunnel is a real depth cue.** As the figure reaches the text it
-is dimmed and pushed under the content layer, so it reads as
-slipping away behind the words rather than as passing over them.
-Coming out the other side, it starts behind the text and emerges.
+**The tunnel is a real depth cue.** Whenever the figure is over the
+words, or past them, it is dimmed and pushed under the content layer,
+so it reads as slipping away behind them rather than as passing over
+them. Coming out the other side, it starts under the text and
+emerges.
 
 It is a DOM element, not a canvas. A WebGL figure was built first
 and rejected: a 3D character at this size and this distance is a
