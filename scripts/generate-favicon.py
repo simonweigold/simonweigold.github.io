@@ -230,11 +230,16 @@ def ground_at(u: float, v: float) -> tuple[float, float, float]:
 def ground_png(size: int, grain: float) -> Image.Image:
     img = Image.new("RGB", (size, size))
     rnd = random.Random(7)  # the same grain on every run
+    # At 512 px a one-pixel grain is finer than the page's own grain
+    # reads, and it is what makes the file heavy, so it is 2 px there.
+    cell = 2 if size >= 256 else 1
+    cells = size // cell + 1
+    noise = [[rnd.gauss(0, grain) if grain else 0.0 for _ in range(cells)] for _ in range(cells)]
     px = img.load()
     for y in range(size):
         for x in range(size):
             r, g, b = ground_at((x + 0.5) / size, (y + 0.5) / size)
-            n = rnd.gauss(0, grain) if grain else 0.0
+            n = noise[y // cell][x // cell]
             px[x, y] = (
                 max(0, min(255, round(r + n))),
                 max(0, min(255, round(g + n))),
@@ -307,7 +312,8 @@ def png(size: int, mark: str, fill: float, width: float, radius: float, grain: b
     L = layout(mark, fill, width, dot, track)
 
     # Grain only where it can read as grain. Below 64 px it is noise.
-    img = ground_png(size, grain=5.5 if grain and size >= 64 else 0.0)
+    # Soft: grain is noise, and noise is what PNG compresses worst.
+    img = ground_png(size, grain=3.0 if grain and size >= 64 else 0.0)
 
     S = size * SUPER
     layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -394,9 +400,17 @@ def main() -> None:
     )
     (out / "favicon.ico").write_bytes(buf.getvalue())
 
-    png(180, mark, **z["home"]).convert("RGB").save(out / "apple-touch-icon.png")
-    png(192, mark, **z["home"]).convert("RGB").save(out / "android-chrome-192x192.png")
-    png(512, mark, **z["home"]).convert("RGB").save(out / "android-chrome-512x512.png")
+    # The home screen icons are a gradient with grain on it, which is
+    # a few hundred colours at most. A 256-colour palette is visually
+    # the same and a fraction of the size.
+    def save_home(size: int, name: str) -> None:
+        img = png(size, mark, **z["home"]).convert("RGB")
+        img = img.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        img.save(out / name, optimize=True)
+
+    save_home(180, "apple-touch-icon.png")
+    save_home(192, "android-chrome-192x192.png")
+    save_home(512, "android-chrome-512x512.png")
 
     print("Wrote the favicons to", out)
 
