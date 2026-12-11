@@ -70,31 +70,35 @@ The pointer lean is the one thing on the page that only exists on
 desktop. It is seasoning, not the meal: everything is still legible
 and still complete without it.
 
-## The figure
+## The signature move: the travelling knight
 
-A shape that travels through the document. It is not decoration and
-it is not a scroll progress bar. It is a character with a route, and
-the route is written in terms of the page's own content:
+A figure with a route, drawn in three.js.
 
 | Stage | What it does |
 |---|---|
 | The role line | Runs right, along the line of "Software Engineer & Computational Social Scientist", and waits at the far end of it |
 | The work line | Drops to the right end of "Five years moving between data, law and the web." and waits there |
-| The projects line | Drops to the right end of "Things built to answer a question.", then runs left across the whole line, past the text, and goes into the tunnel behind it |
-| The stack line | Comes out of the tunnel behind "The tools, and where they came from." and runs right, and waits |
+| The projects line | Drops to the right end of "Things built to answer a question.", then runs left across the whole line, into the text and under it, and keeps going |
+| The stack line | Comes out from under the text at "The tools, and where they came from." and runs right, and waits |
 
-**The lanes are measured from the headings themselves.** The figure
-runs exactly beside the text it belongs to, at any viewport width,
-because the line is the heading's own bounding box, not a hard-coded
-position. The line is the *first line of text*, measured with a Range
-over the heading's first text node, and the figure is centred on that
-line's own height, so it sits on the same baseline as the words.
+**The model is the KayKit Character Pack: Adventurers knight, which
+is CC0.** It ships 76 animation clips and 3.6 MB, so it was trimmed
+to the eight the page uses, the weapons and shields were taken off,
+and the colour atlas was recoloured to the page's palette: amber
+armour, bone skin, no reds. That brings it to 622 KB.
+
+**It is framed on the body, not on the bounding box.** The model's
+box is 2.37 units tall because of the helmet spike and the cape
+hanging behind it, so scaling by it would leave the figure tiny in
+the frame. It is scaled against the body instead, from the feet to
+the top of the head, which is 1.07 units.
 
 **The lane runs from where the words end to the right edge of the
-content column.** The figure is never to the left of the text and
-never on top of it. It starts where the last letter of the line
-stops, so it reads as something that arrived after the words rather
-than something sitting in the margin.
+content column.** The route position is where the knight stands, and
+the knight is wider than it is tall, so the lane starts half a
+figure further right or it would overhang the last letter. The
+canvas is then shifted down so the knight's feet land on the
+baseline of the line rather than in the middle of it.
 
 **The horizontal measurements are cached.** The text rewraps when the
 web font lands and when the heading is balanced, and a lane that
@@ -102,11 +106,6 @@ changed under the figure would send it backwards. The lanes are
 measured once, again when the fonts are ready, and again on resize.
 Only the vertical position is measured live, since that is what has
 to follow the scroll.
-
-**The figure is absolutely positioned in the document, not fixed to
-the viewport.** A fixed figure would slide against the page; it has
-to travel with the text it runs along. This is the difference
-between a figure that is on the line and one that is next to it.
 
 **Every stage is timed against its own line.** A run starts when the
 line reaches the reading zone and completes well after it has gone off
@@ -124,11 +123,21 @@ so it reads as slipping away behind them rather than as passing over
 them. Coming out the other side, it starts under the text and
 emerges.
 
-It is a DOM element, not a canvas. A WebGL figure was built first
-and rejected: a 3D character at this size and this distance is a
-blob, and the model plus three.js cost 1.4 MB and 750 KB of
-JavaScript. A shape that reads as a dot moving along a line of type
-is both clearer and cheaper.
+**The figure is absolutely positioned in the document, not fixed to
+the viewport.** A fixed figure would slide against the page; it has
+to travel with the text it runs along. This is the difference
+between a figure that is on the line and one that is next to it.
+
+**three.js is loaded on its own.** It is 753 KB, and it is a
+dynamic import, so it lands in its own chunk and arrives after the
+page has painted. The text is readable long before the knight is.
+A small amber mark stands in for the figure until the model
+arrives, and stays if it never does.
+
+It was a DOM dot first, and the route was built and tuned against
+it. The dot made the route legible at a glance, which is how the
+timing and the lanes were worked out. Swapping the renderer for
+three.js did not touch the route.
 
 ## The feeling curve
 
@@ -273,7 +282,8 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 │   ├── data.ts              all content, moved out of the component
 │   ├── index.css            tokens, ground, type, motion
 │   ├── components/Ground.tsx  the grain-and-light stage
-│   ├── components/Figure.tsx  the travelling figure and its route
+│   ├── components/Figure.tsx  the travelling knight
+│   ├── hooks/useRoute.ts     the route it follows
 │   ├── hooks/useReveal.ts   entry reveals, fired once
 │   └── fonts/               Archivo variable, 35 KB
 └── public/                  static files copied verbatim into the build

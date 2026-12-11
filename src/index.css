@@ -775,14 +775,18 @@ section[id],
 }
 
 /* ── The figure ───────────────────────────────────────────
-   A shape that travels along the lines of the page. It is
-   positioned from JavaScript against the headings, so it
-   always sits exactly beside the text it belongs to.
+   A knight that travels along the lines of the page. It is
+   positioned from JavaScript against the headings, so it always
+   sits exactly beside the text it belongs to.
 
-   It is absolutely positioned in the document rather than
-   fixed to the viewport, because it has to travel with the
-   text it runs along. A fixed figure would slide against
-   the page instead of riding it.
+   It is absolutely positioned in the document rather than fixed to
+   the viewport, because it has to travel with the text it runs
+   along. A fixed figure would slide against the page instead of
+   riding it.
+
+   The canvas is larger than the knight, so there is room for it to
+   be seen, and the figure is pulled back up so the knight itself
+   lands on the line rather than its bounding box.
    ────────────────────────────────────────────────────────── */
 
 .figure {
@@ -790,12 +794,41 @@ section[id],
   top: 0;
   left: 0;
   z-index: 3;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
+  width: 128px;
+  height: 128px;
+  /* The canvas is shifted so the knight's feet, which are near the
+     bottom of the frame, land on the baseline of the line of type
+     rather than in the middle of it. */
+  margin: -88px 0 0 -64px;
   pointer-events: none;
   transition: opacity 220ms var(--ease-out);
   will-change: transform;
+}
+
+.figure canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Until the model arrives, and if it never does, there is a small
+   amber mark in its place so the route is still legible. */
+.figure__fallback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(217, 138, 60, 0.35),
+    0 0 18px rgba(217, 138, 60, 0.45);
+}
+
+.figure[data-has-model="true"] .figure__fallback {
+  display: none;
 }
 
 /* The content sits above the figure, so that when the figure goes
@@ -808,36 +841,89 @@ section[id],
   z-index: 1;
 }
 
-.figure__body {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow:
-    0 0 0 1px rgba(217, 138, 60, 0.35),
-    0 0 24px rgba(217, 138, 60, 0.45);
+/* ── Education + contact ────────────────────────────────── */
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s8) var(--gutter);
 }
 
-/* Running reads as a slight squash and a brighter core. Waiting
-   is still. The difference has to be legible at a glance. */
-.figure[data-running="true"] .figure__body {
-  animation: figure-stride 420ms var(--ease-in-out) infinite alternate;
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; gap: var(--s7); }
 }
 
-@keyframes figure-stride {
-  from {
-    transform: scaleY(0.82) scaleX(1.12);
-    box-shadow:
-      0 0 0 1px rgba(217, 138, 60, 0.45),
-      0 0 30px rgba(217, 138, 60, 0.6);
-  }
-  to {
-    transform: scaleY(1.1) scaleX(0.94);
-    box-shadow:
-      0 0 0 1px rgba(217, 138, 60, 0.3),
-      0 0 18px rgba(217, 138, 60, 0.35);
-  }
+.split .label { margin-bottom: var(--s5); }
+
+.degree {
+  padding-block: var(--s5);
+  border-top: 1px solid var(--hairline);
+}
+
+.degree__name {
+  font-family: var(--display);
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--s1);
+  line-height: 1.2;
+}
+
+.degree__school {
+  font-size: 0.9375rem;
+  color: var(--paper-soft);
+  margin: 0 0 var(--s1);
+}
+
+.degree__date {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+  margin: 0;
+  opacity: 0.75;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.links li { border-bottom: 1px solid var(--hairline-2); }
+
+.links a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-block: var(--s4);
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  text-decoration: none;
+  transition: color 160ms var(--ease-out), padding-left 220ms var(--ease-out);
+}
+
+.links a span {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover { color: var(--accent); padding-left: var(--s3); }
+  .links a:hover span { opacity: 1; }
 }
 
 /* ── Reduced motion: fewer and gentler, not zero ───────── */
