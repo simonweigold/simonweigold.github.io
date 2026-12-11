@@ -70,6 +70,41 @@ The pointer lean is the one thing on the page that only exists on
 desktop. It is seasoning, not the meal: everything is still legible
 and still complete without it.
 
+## The figure
+
+A shape that travels through the document. It is not decoration and
+it is not a scroll progress bar. It is a character with a route, and
+the route is written in terms of the page's own content:
+
+| Stage | What it does |
+|---|---|
+| The role line | Runs right, along the line of "Software Engineer & Computational Social Scientist", and waits at the far end of it |
+| The work line | Drops to the right end of "Five years moving between data, law and the web." and waits there |
+| The projects line | Drops to the right end of "Things built to answer a question.", then runs left across the whole line, past the text, and goes into the tunnel behind it |
+| The stack line | Comes out of the tunnel behind "The tools, and where they came from." and runs right, and waits |
+
+**The lanes are measured from the headings themselves.** The figure
+runs exactly beside the text it belongs to, at any viewport width,
+because the line is the heading's own bounding box, not a hard-coded
+position.
+
+**Every stage is timed against its own heading.** The figure is
+always on screen with the text it is travelling along. The position
+is derived from the scroll position rather than accumulated, so it
+is always consistent with the page no matter how the reader arrives
+at a given point, and scrolling back up runs the route backwards.
+
+**The tunnel is a real depth cue.** As the figure reaches the text it
+is dimmed and pushed under the content layer, so it reads as
+slipping away behind the words rather than as passing over them.
+Coming out the other side, it starts behind the text and emerges.
+
+It is a DOM element, not a canvas. A WebGL figure was built first
+and rejected: a 3D character at this size and this distance is a
+blob, and the model plus three.js cost 1.4 MB and 750 KB of
+JavaScript. A shape that reads as a dot moving along a line of type
+is both clearer and cheaper.
+
 ## The feeling curve
 
 ```
@@ -213,6 +248,7 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 │   ├── data.ts              all content, moved out of the component
 │   ├── index.css            tokens, ground, type, motion
 │   ├── components/Ground.tsx  the grain-and-light stage
+│   ├── components/Figure.tsx  the travelling figure and its route
 │   ├── hooks/useReveal.ts   entry reveals, fired once
 │   └── fonts/               Archivo variable, 35 KB
 └── public/                  static files copied verbatim into the build

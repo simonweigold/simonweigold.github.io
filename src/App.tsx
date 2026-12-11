@@ -1,4 +1,5 @@
 import Ground from "./components/Ground";
+import Figure from "./components/Figure";
 import useReveal from "./hooks/useReveal";
 import {
   SKILL_CATEGORIES,
@@ -16,6 +17,7 @@ export default function App() {
   return (
     <>
       <Ground />
+      <Figure />
 
       <main className="page" id="top">
         {/* ─── Hero ─── */}

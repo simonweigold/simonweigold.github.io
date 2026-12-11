@@ -774,6 +774,57 @@ section[id],
   .links a:hover span { opacity: 1; }
 }
 
+/* ── The figure ───────────────────────────────────────────
+   A shape that travels along the lines of the page. It is
+   positioned from JavaScript against the headings, so it always
+   sits exactly beside the text it belongs to.
+   ────────────────────────────────────────────────────────── */
+
+.figure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+  will-change: transform;
+}
+
+.figure__body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(217, 138, 60, 0.35),
+    0 0 24px rgba(217, 138, 60, 0.45);
+}
+
+/* Running reads as a slight squash and a brighter core. Waiting
+   is still. The difference has to be legible at a glance. */
+.figure[data-running="true"] .figure__body {
+  animation: figure-stride 420ms var(--ease-in-out) infinite alternate;
+}
+
+@keyframes figure-stride {
+  from {
+    transform: scaleY(0.82) scaleX(1.12);
+    box-shadow:
+      0 0 0 1px rgba(217, 138, 60, 0.45),
+      0 0 30px rgba(217, 138, 60, 0.6);
+  }
+  to {
+    transform: scaleY(1.1) scaleX(0.94);
+    box-shadow:
+      0 0 0 1px rgba(217, 138, 60, 0.3),
+      0 0 18px rgba(217, 138, 60, 0.35);
+  }
+}
+
 /* ── Reduced motion: fewer and gentler, not zero ───────── */
 
 @media (prefers-reduced-motion: reduce) {
