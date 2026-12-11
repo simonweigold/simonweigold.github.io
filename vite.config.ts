@@ -22,6 +22,10 @@ export default defineConfig({
     // ship two copies of every one of them, so they keep their
     // plain names.
     assetsInlineLimit: 0,
+    // three.js is one large chunk by nature, and it is already split
+    // out: it is a dynamic import, fetched once the page is idle, and
+    // nothing on the first paint waits for it.
+    chunkSizeWarningLimit: 700,
     rollupOptions: {
       input: path.resolve(__dirname, "app.html"),
       output: {
@@ -37,6 +41,22 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      // In dev, "/" would serve the root index.html, which is the
+      // last deployed build. Serve the source entry there instead, so
+      // the root is always the current work.
+      name: "dev-root",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const url = req.url ?? "";
+          if (url === "/" || url === "/index.html" || url.startsWith("/?")) {
+            req.url = "/app.html" + url.slice(url.indexOf("?") >= 0 ? url.indexOf("?") : url.length);
+          }
+          next();
+        });
+      },
+    },
     {
       // The built page is always index.html, and the 404's font
       // reference is pointed at the hashed asset.
