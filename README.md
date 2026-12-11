@@ -51,3 +51,10 @@ built `index.html` is written to the repo root, and it needs that name.
 A small Vite plugin renames the built file back to `index.html`.
 
 See [DESIGN.md](DESIGN.md) for the design rationale.
+
+## Credits
+
+The runner is the mannequin from Quaternius's
+[Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html),
+released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+`scripts/prepare-figure.mjs` turns the source into `src/assets/runner.glb`.

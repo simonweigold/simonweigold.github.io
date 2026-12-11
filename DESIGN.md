@@ -10,7 +10,7 @@ on a deep ink ground with a warm light and film grain.
 | Layout | A fixed Bauhaus dashboard grid, everything on one screen | A vertical narrative: hero, work, projects, stack, links |
 | Ground | Flat `#FDFBF7` panels on `#111` | A fixed deep-ink stage: warm radial light, cold counter-light, drifting film grain |
 | Type | Inter, one weight ramp | Archivo (self-hosted variable font), display set at a tight optical tracking |
-| Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, and the ground drifts and leans |
+| Motion | Click-to-inspect panels, a generative canvas loop | Scroll-driven: content rises into place, the ground drifts and leans, and a runner travels the headings |
 | Colour | Bauhaus primaries (`#E63946`, `#F4D35E`, `#1D3557`) on cream | Six roles and one accent: warm amber `#D98A3C` on `#0B0A09` |
 | Fonts | Google Fonts at runtime | One self-hosted variable file, 35 KB, no third-party request |
 | Paths | Built to the repo root only | Built to the repo root, from a source tree that also lives at the root |
@@ -72,56 +72,107 @@ and still complete without it.
 
 ## The figure
 
-A shape that travels through the document. It is not decoration and
-it is not a scroll progress bar. It is a character with a route, and
-the route is written in terms of the page's own content:
+A trail runner that travels through the document. It is not
+decoration and it is not a scroll progress bar. It is a character
+with a route, and the route is written in terms of the page's own
+content. It is a runner because that is what the person behind the
+page does away from the screen: Trailventure is a running blog.
 
 | Stage | What it does |
 |---|---|
-| The role line | Runs right, along the line of "Software Engineer & Computational Social Scientist", to the far end, and waits there |
-| The work line | Drops to the right end of "Five years moving between data, law and the web." and stays there |
-| The projects line | Drops to the right end of "Things built to answer a question.", then runs left across the whole line, past the start of the text, and keeps going until it has disappeared into the tunnel behind the words |
-| The stack line | Comes out of the tunnel at "The tools, and where they came from." and runs right, and waits |
+| The role line | Runs on the middle line, "& Computational", so its head is level with the top of the role block and its feet are on the line below, rather than standing on top of the block. Comes out of the last letter, crouched, stays low under "Software Engineer" above it, stands up into a jog, runs to the end of the column and stops |
+| The work line | Leaps down to the far end of the heading's second line, "between data,", and lands there |
+| The projects line | Leaps to the far end of the second line, "show what I do.", turns, jogs back, ducks under the overhang of "that" on the line above, and goes into the full stop |
+| The stack line | Comes out of the full stop of the second line, "by what they are.", scurries under the overhang of "sorted", stands up into a jog, and runs to the end |
 
-**The lanes are measured from the headings themselves.** The figure
-runs exactly beside the text it belongs to, at any viewport width,
-because the line is the heading's own bounding box, not a hard-coded
-position. The line is the *first line of text*, measured with a Range
-over the heading's first text node, and the figure is centred on that
-line's own height, so it sits on the same baseline as the words.
+### The model
 
-**The lane runs from where the words end to the right edge of the
-content column.** The figure is never to the left of the text and
-never on top of it. It starts where the last letter of the line
-stops, so it reads as something that arrived after the words rather
-than something sitting in the margin.
+The runner is the mannequin from Quaternius's Universal Animation
+Library, which is CC0. A faceless artist's mannequin was chosen over
+a character on purpose: it has no costume, no face and no genre, so
+it reads as a figure study, which suits a page that is type on a lit
+ground. A KayKit knight was tried before it and reverted: a game
+character in armour on a typographic page reads as a mascot.
 
-**The horizontal measurements are cached.** The text rewraps when the
-web font lands and when the heading is balanced, and a lane that
-changed under the figure would send it backwards. The lanes are
-measured once, again when the fonts are ready, and again on resize.
-Only the vertical position is measured live, since that is what has
-to follow the scroll.
+It was prepared rather than taken as it comes, by
+`scripts/prepare-figure.mjs`:
 
-**The figure is absolutely positioned in the document, not fixed to
-the viewport.** A fixed figure would slide against the page; it has
-to travel with the text it runs along. This is the difference
-between a figure that is on the line and one that is next to it.
+- Six clips out of forty-six: idle, walk, jog, crouch-walk, in the
+  air, and landing.
+- The thirty finger bones are a pixel or two at this size, so their
+  animation went and the hands are curled into loose fists.
+- Any channel that only repeats the rest pose went.
+- The two materials are recoloured to the page: bone `#E6DDCD`, just
+  under the text colour so the runner never competes with the words,
+  and amber `#D98A3C` joints, the page's one accent.
+- Quantised and meshopt-compressed.
 
-**The scroll picks the line. The clock moves the figure.** These
+3.9 MB in, 220 KB out, 128 KB over the wire.
+
+### The drawing
+
+**It is lit by the same room as the page.** The ground's warm key
+light sits upper left, so the runner's key light comes from there.
+A cold rim light from behind and to the right separates the
+silhouette from the near-black ground, the way the ground's cold
+counter light separates the type.
+
+**It is seen three-quarter, not side-on.** Side-on reads the gait
+best, but a figure in pure profile is flat. At rest it turns most of
+the way round to face out of the page, and on a desktop it glances
+toward the pointer.
+
+**The camera is orthographic,** so a pixel is a pixel and the feet
+land exactly on the baseline of the type. It looks down seven
+degrees, which is enough to put the runner on a ground plane rather
+than on a cut-out.
+
+**It stands on the baseline, not in the middle of the line.** The
+baseline is measured from the font's own ascent metric, read off a
+canvas with the heading's computed font, which is the number the
+browser used to lay the line out. A soft contact shadow sits on it,
+and it shrinks and fades as the runner leaves the ground.
+
+**It is a little taller than the headings it runs along:** 1.6 times
+their font size. Big enough to read as a person, not so big that it
+competes with the words. The knight before it was drawn in a 128px
+canvas at a smaller scale and read as a blob; this one is drawn at
+1:1 in a canvas sized to it.
+
+### The movement
+
+**The scroll picks the line. The clock moves the runner.** These
 are two separate things, and keeping them apart is the whole design.
 
-The scroll decides only *which line* the figure is on. The line
+The scroll decides only *which line* the runner is on. The line
 changes when the next heading rises past the reading line, and the
-figure falls to the new one. That is all the scroll says.
+runner leaps to the new one. That is all the scroll says.
 
 The movement *along* the line runs on its own clock. Each line has
-one destination and one trip: the figure goes there and stays. It
-does not pace back and forth. Scrolling fast does not make it
-sprint and scrolling slowly does not make it creep. It moves
-because it moves.
+one destination and one trip: the runner goes there and stays. It
+does not pace back and forth. Scrolling fast does not make it sprint
+and scrolling slowly does not make it creep. It moves because it
+moves.
 
-A trip starts when the figure arrives on a line, not when the page
+**It runs like a body, not like a tween.** It speeds up to a steady
+jog, holds it, and brakes in time to stop on its mark: the distance
+it needs to stop is v²/2a, and it starts braking when it gets there.
+The jog is about 1.1 body heights a second, roughly 175 steps a
+minute.
+
+**The feet do not skate.** Each clip's ground speed was measured by
+tracking the planted foot through the cycle: 1.44 model units a
+second for the jog, 0.97 for the walk, 0.62 for the crouch. The
+clip's playback rate is the runner's speed divided by that, so as it
+speeds up and slows down the stride follows. Below about half pace
+it walks; at a standstill it idles.
+
+**A leap is ballistic.** Horizontal at a steady rate, vertical on a
+parabola, and a short landing before it sets off again. A longer
+drop takes a little longer, but not much: a leap that hangs reads as
+floating.
+
+A trip starts when the runner arrives on a line, not when the page
 loads, so a line the reader has not reached yet has not begun to
 move. Leaving a line gives up its trip, so a line scrolled past on
 the way down has not used up its journey before the reader saw it.
@@ -130,21 +181,89 @@ The last heading on the page never reaches the reading line,
 because there is no scroll left by the time it gets there, so the
 final line takes over as soon as its heading is on screen at all.
 
-Under reduced motion the figure does not travel. It still changes
-line when the reader scrolls, so the route stays legible without
-anything moving on its own.
+### The lanes
 
-**The tunnel is a real depth cue.** Whenever the figure is over the
-words, or past them, it is dimmed and pushed under the content layer,
-so it reads as slipping away behind them rather than as passing over
-them. Coming out the other side, it starts under the text and
-emerges.
+**Every line is the second line of its block.** The runner is
+about one and a half lines tall, so standing on a first line it
+sticks up above the heading. On the second line its head is level
+with the top of the heading and its feet are on the line below, so
+it sits inside the block. A heading that fits on one line falls back
+to the only line it has.
 
-It is a DOM element, not a canvas. A WebGL figure was built first
-and rejected: a 3D character at this size and this distance is a
-blob, and the model plus three.js cost 1.4 MB and 750 KB of
-JavaScript. A shape that reads as a dot moving along a line of type
-is both clearer and cheaper.
+**The line above is a ceiling.** The first line usually runs further
+right than the second, so on a tunnel line the runner scurries under
+the overhang in a crouch. At this leading the crouched head comes up
+to the baseline of the line above, so while it is under it the
+runner is drawn behind the words, and the letters cover the top of
+its head. The crouch-walk clip plays at up to two and a half times
+its speed here: a scurry rather than a creep.
+
+**The lanes are measured from the headings themselves.** The line
+is one line box of the heading's text, measured with a Range over
+its first text node, which gives one rectangle per line, so the
+runner runs exactly beside the text it belongs to at any viewport
+width and wherever the heading breaks.
+
+**A lane ends where the content column ends:** the same vertical the
+hairline rules stop on. The dot before it ran to the edge of the
+padding around the column, which put it out past everything else on
+the page.
+
+**The horizontal measurements are cached.** The text rewraps when
+the web font lands and when the heading is balanced, and a lane that
+changed under the runner would send it backwards. The lanes are
+measured once, again when the fonts are ready, and again on resize.
+A remeasure keeps how far through its trip the runner was rather
+than its pixel position. Only the vertical position is measured
+live, since that is what has to follow the scroll.
+
+**The runner is absolutely positioned in the document, not fixed to
+the viewport.** A fixed runner would slide against the page; it has
+to travel with the text it runs along.
+
+### Into the words
+
+**The tunnel is a cut, not a fade.** On a tunnel line the canvas is
+clipped at the edge of the last letter, a tenth of an em inside it,
+and pushed under the content layer. The glyph covers the seam, so
+the runner goes *into the letter* rather than fading out next to
+it, and comes out of one the same way.
+
+**It ducks to go in and comes out low.** Near the letter it drops
+into a crouch-walk, which is about the height of the capitals.
+
+**The ceiling is measured too.** The role line has "Software
+Engineer" right above it, and above that the "g" of Weigold. Anything
+that hangs into the runner's headroom is a ceiling, and the runner
+stays crouched until it is past it. The descenders of the name are
+found by their letters (g, j, p, q, y), so this holds whatever the
+name and wherever it breaks. What counts is the ink, not the glyph's
+box: at display sizes the box runs far below the descender, and an
+earlier version that measured the box, while the name was still
+rising into place, kept the runner ducking for four seconds under a
+letter it was nowhere near. Coming out of a word, it stands as soon
+as its head is clear; only going in does it duck a stride early.
+
+Inside a word nobody sees the runner, so moving between two lines
+while it is in one is not a leap: it is simply in its new place.
+
+### Loading, failure and reduced motion
+
+three.js is a dynamic import, so it lands in its own chunk, 168 KB
+gzipped, and the model is fetched with it once the browser is idle.
+Nothing on the first paint waits for either. The runner fades in
+once it is ready and the title has finished rising, so the role
+line's trip begins when the reader can see it.
+
+If WebGL is not available or the model does not arrive, the amber
+dot that came before the runner takes its place on the same route.
+
+Under reduced motion the runner does not travel and does not
+animate. It stands at the end of each line, facing out, and still
+changes line when the reader scrolls, so the route stays legible
+without anything moving on its own.
+
+Off screen, or inside a word, nothing is drawn.
 
 ## The feeling curve
 
@@ -289,9 +408,12 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 │   ├── data.ts              all content, moved out of the component
 │   ├── index.css            tokens, ground, type, motion
 │   ├── components/Ground.tsx  the grain-and-light stage
-│   ├── components/Figure.tsx  the travelling figure and its route
+│   ├── components/Figure.tsx  the runner's route and choreography
+│   ├── components/runner.ts   the runner, drawn in three.js
+│   ├── assets/runner.glb    the prepared model, 220 KB
 │   ├── hooks/useReveal.ts   entry reveals, fired once
 │   └── fonts/               Archivo variable, 35 KB
+├── scripts/prepare-figure.mjs  rebuilds runner.glb from the CC0 source
 └── public/                  static files copied verbatim into the build
 ```
 

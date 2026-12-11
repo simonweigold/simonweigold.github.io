@@ -96,7 +96,7 @@ export default function App() {
           <div className="head">
             <p className="label">Projects</p>
             <h2 className="display display--lg">
-              Things built to answer a question.
+              Seven projects that show what I do.
             </h2>
           </div>
 
@@ -137,7 +137,7 @@ export default function App() {
           <div className="head">
             <p className="label">Stack</p>
             <h2 className="display display--lg">
-              The tools, and where they came from.
+              Fifty-nine tools, sorted by what they are.
             </h2>
           </div>
 
