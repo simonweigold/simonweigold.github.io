@@ -17,10 +17,6 @@ export default defineConfig({
   build: {
     outDir: "dist",
     assetsDir: "assets",
-    // The favicons and the manifest are already copied verbatim
-    // from public/ to the site root. Hashing them as well would
-    // ship two copies of every one of them, so they keep their
-    // plain names.
     assetsInlineLimit: 0,
     // three.js is one large chunk by nature, and it is already split
     // out: it is a dynamic import, fetched once the page is idle, and
@@ -28,15 +24,6 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       input: path.resolve(__dirname, "app.html"),
-      output: {
-        assetFileNames: (info) => {
-          const name = info.names?.[0] ?? "";
-          if (/^(favicon|apple-touch-icon|android-chrome|manifest|robots)/.test(name)) {
-            return "[name][extname]";
-          }
-          return "assets/[name]-[hash][extname]";
-        },
-      },
     },
   },
   plugins: [

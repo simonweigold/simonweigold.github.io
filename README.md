@@ -38,6 +38,7 @@ files in `public/`.
 ├── app.html          the source entry point
 ├── src/              the React app
 ├── public/           static files copied verbatim into the build
+├── scripts/          favicon and runner model generators (see their headers)
 ├── dist/             build output (gitignored)
 ├── index.html        build output, what Pages serves
 ├── assets/           build output, what Pages serves

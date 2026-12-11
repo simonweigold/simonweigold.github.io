@@ -426,6 +426,16 @@ Checked with a headless Chromium walk at 24 scroll positions, at
 - No cues stuck below full opacity.
 - No buttons on the page, and every tool name is plain text.
 
+The runner was walked through its whole route at the same three
+sizes, and checked on the built site served from the repo root:
+
+- It stands on the baseline of every line, and stops where the
+  hairline rules end.
+- It never overlaps a glyph: under an overhang it crouches and is
+  drawn behind the words.
+- With the model blocked, the dot runs the same route.
+- Under reduced motion it stands still at the end of each line.
+
 ## Files
 
 ```

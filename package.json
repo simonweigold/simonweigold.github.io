@@ -10,13 +10,13 @@
     "deploy": "npm run build && bash deploy.sh --skip-build"
   },
   "dependencies": {
-    "@types/react": "^18.3.2",
-    "@types/react-dom": "^18.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/react": "^18.3.2",
+    "@types/react-dom": "^18.3.0",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.1",
     "typescript": "^5.9.3",

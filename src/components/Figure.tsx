@@ -38,7 +38,7 @@ import type { Pose, Runner } from "./runner";
  */
 
 type Lane = "role" | "work" | "projects" | "stack";
-type Point = "start" | "end" | "tunnel";
+type Point = "end" | "tunnel";
 
 /** Where each line's trip starts and ends. */
 const TRIPS: Record<Lane, { from: Point; to: Point; rest: Point }> = {
@@ -138,7 +138,6 @@ export default function Figure() {
     // and on resize. Only the vertical position is measured live,
     // since that is what has to follow the scroll.
     type Geo = {
-      textLeft: number;
       textEnd: number;
       columnRight: number;
       fontSize: number;
@@ -188,7 +187,6 @@ export default function Figure() {
         }
 
         geo.set(lane, {
-          textLeft: rect.left,
           textEnd: rect.right,
           columnRight,
           fontSize,
@@ -273,7 +271,6 @@ export default function Figure() {
       if (!g) return 0;
       const start = g.textEnd + Math.max(14, g.fontSize * 0.36) + half();
       const end = Math.max(start, g.columnRight - half());
-      if (p === "start") return start;
       if (p === "end") return end;
       // Far enough past the edge of the last letter to be fully
       // inside it.
@@ -547,7 +544,6 @@ export default function Figure() {
       shadow.style.transform = `translate3d(-50%, ${(lift).toFixed(1)}px, 0) scale(${(1 - h * 0.45).toFixed(3)})`;
       shadow.style.opacity = String(clamp(1 - h * 0.8, 0, 1));
       host.dataset.pose = pose;
-      host.dataset.lane = lane;
 
       if (!runner) return;
       const vy = drawY - window.scrollY;
