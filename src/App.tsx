@@ -17,9 +17,10 @@ export default function App() {
   return (
     <>
       <Ground />
-      <Figure />
 
       <main className="page" id="top">
+        <Figure />
+
         {/* ─── Hero ─── */}
         <section className="hero wrap">
           <h1 className="hero__title">

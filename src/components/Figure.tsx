@@ -60,38 +60,89 @@ export default function Figure() {
     };
 
     const anchors: Record<Lane, HTMLElement | null> = {
-      role: document.querySelector<HTMLElement>(".hero__role"),
+      role: document.querySelector<HTMLElement>(".hero__role-accent"),
       work: findHeading("Five years moving"),
       projects: findHeading("Things built"),
       stack: findHeading("The tools"),
     };
 
     /**
-     * Where a lane's heading sits in the viewport, as a fraction
-     * of the viewport height. 0 is the bottom edge, 1 is the top.
-     * A heading is readable between roughly 0.1 and 0.8.
+     * The line the figure runs along, in document coordinates.
+     *
+     * A heading is a block of text, so its box is taller than the
+     * line of type the figure belongs to. The first line of text
+     * is measured with a Range over the first text node, which
+     * gives the actual line the figure runs on.
+     *
+     * The measurement is taken in document space, because the
+     * figure is positioned in the document and has to travel
+     * with the text it runs along.
+     */
+    const lineOf = (lane: Lane) => {
+      const anchor = anchors[lane];
+      if (!anchor) return null;
+
+      let box: DOMRect;
+      if (lane === "role") {
+        box = anchor.getBoundingClientRect();
+      } else {
+        // The first line of the heading's text.
+        const walker = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+        const first = walker.nextNode();
+        if (!first) {
+          box = anchor.getBoundingClientRect();
+        } else {
+          const range = document.createRange();
+          range.selectNodeContents(first);
+          box = range.getBoundingClientRect();
+        }
+      }
+
+      const scrollY = window.scrollY;
+      return {
+        left: box.left,
+        top: box.top + scrollY,
+        height: box.height,
+      };
+    };
+
+    /**
+     * Where a lane's line sits in the viewport, as a fraction of
+     * the viewport height. 0 is the bottom edge, 1 is the top.
      */
     const at = (lane: Lane) => {
-      const anchor = anchors[lane];
-      if (!anchor) return -1;
-      const top = anchor.getBoundingClientRect().top;
-      return 1 - top / window.innerHeight;
+      const line = lineOf(lane);
+      if (!line) return -1;
+      return 1 - (line.top - window.scrollY) / window.innerHeight;
     };
 
     // ── The route ─────────────────────────────────────────
     //
-    // Each stage is measured against its own heading. The figure
-    // is always on the screen with the text it belongs to.
+    // Each stage is measured against its own line. A run starts
+    // when its line reaches the reading line, and completes when
+    // the line reaches the top of the viewport, so the figure is
+    // always on the screen with the text it belongs to.
+    //
+    // The reading line is where a heading sits comfortably in the
+    // lower half of the screen.
+    const READ = 0.45;
+    const TOP = 0.92;
+
+    /** How far a line has travelled from the reading line to the
+        top of the viewport, 0 to 1. */
+    const travel = (a: number) => clamp01((READ - a) / (READ - TOP));
+
     const route = (): Placement => {
       const aRole = at("role");
       const aWork = at("work");
       const aProj = at("projects");
       const aStack = at("stack");
 
-      // 1. The hero. It runs right along the role line while
-      //    the role is on screen, and waits at the far end of it.
-      if (aWork < 0.15) {
-        const run = clamp01((aRole - 0.1) / 0.35);
+      // 1. The hero. It runs right along the role line, from the
+      //    start of the text to the far end of it, and waits
+      //    there.
+      if (aWork < READ) {
+        const run = travel(aRole);
         return {
           lane: "role",
           t: run,
@@ -103,9 +154,9 @@ export default function Figure() {
 
       // 2. The work section. It drops to the right end of the
       //    work heading's line and waits there.
-      if (aProj < 0.15) {
+      if (aProj < READ) {
         // The fall happens as the work heading rises into place.
-        const fall = clamp01((aWork - 0.15) / 0.4);
+        const fall = clamp01((aWork - READ) / (READ - TOP));
         return {
           lane: "work",
           t: 1,
@@ -118,17 +169,18 @@ export default function Figure() {
       // 3. The projects section. It drops to the right end of
       //    that line, then runs left across it, past the text,
       //    and into the tunnel behind it.
-      if (aStack < 0.15) {
+      if (aStack < READ) {
         // The fall happens as the projects heading rises into
         // place. The run left happens over the rest of the
         // heading's journey up the screen.
-        const fall = clamp01((aProj - 0.15) / 0.4);
-        const run = clamp01((aProj - 0.35) / 0.6);
+        const fall = clamp01((aProj - READ) / (READ - TOP));
+        const run = travel(aProj);
         return {
           lane: "projects",
           // 1 is the right end of the line. The run goes past 0
-          // so the figure crosses the start of the text before
-          // it goes under it.
+          // so the figure crosses the start of the text and
+          // keeps going, off the left of the content, into the
+          // tunnel.
           t: 1 - run * 1.3,
           visible: run < 0.78,
           running: run > 0,
@@ -136,13 +188,14 @@ export default function Figure() {
         };
       }
 
-      // 4. The stack section. It comes out of the tunnel behind
-      //    the heading and runs right.
-      const run = clamp01((aStack - 0.15) / 0.55);
+      // 4. The stack section. It comes out of the tunnel at the
+      //    left of the heading, in the margin, and runs right
+      //    along the line.
+      const run = travel(aStack);
       return {
         lane: "stack",
-        // It starts behind the text and emerges from it.
-        t: -0.3 + run * 1.3,
+        // It comes in from the left of the text and runs right.
+        t: -0.12 + run * 1.12,
         visible: true,
         running: run < 1,
         fall: 0,
@@ -152,53 +205,58 @@ export default function Figure() {
     // ── Apply ─────────────────────────────────────────────
     const apply = () => {
       const state = route();
-      const anchor = anchors[state.lane];
-      if (!anchor) return;
+      const line = lineOf(state.lane);
+      if (!line) return;
 
-      if (!state.visible) {
-        el.style.opacity = "0";
-        el.style.zIndex = "3";
-        return;
-      }
-
-      const rect = anchor.getBoundingClientRect();
       const wrap = document.querySelector<HTMLElement>(".wrap");
       const wrapRect = wrap?.getBoundingClientRect();
 
-      // The line runs from where the text starts to the right
-      // edge of the content column.
-      const left = rect.left;
+      // The line runs from just before the text starts to the
+      // right edge of the content column. The figure starts in
+      // the gap to the left of the text, so it is never sitting
+      // on top of the first letter. On a narrow screen there is
+      // no room for that gap, so it starts on the text itself.
+      const gap = Math.min(40, Math.max(0, line.left - 16));
+      const left = line.left - gap;
       const right = wrapRect ? wrapRect.right : window.innerWidth;
       const x = left + (right - left) * state.t;
+
+      // The figure sits on the line, not above it. It is centred
+      // on the text's own line height, so it reads as being on the
+      // same baseline as the words.
+      let y = line.top + line.height / 2;
 
       // While the figure is falling between two lines it starts
       // from the line it came from and lands on the new one, so
       // the drop reads as a fall rather than a jump.
-      let y = rect.top;
       if (state.fall > 0 && state.fall < 1) {
         const from = fromLane[state.lane];
-        const fromRect = from
-          ? anchors[from]?.getBoundingClientRect().top
-          : undefined;
-        if (fromRect !== undefined) {
+        const fromLine = from ? lineOf(from) : null;
+        if (fromLine) {
+          const fromY = fromLine.top + fromLine.height / 2;
           const ease = state.fall * state.fall * (3 - 2 * state.fall);
-          y = fromRect + (y - fromRect) * ease;
+          y = fromY + (y - fromY) * ease;
         }
       }
 
       // ── The tunnel ──────────────────────────────────────
       //
       // Running left, the figure reaches the text and goes
-      // behind it. Coming out the other side, it starts behind
-      // the text and emerges. It is dimmed and pushed under the
+      // behind it. Coming out the other side, it arrives from
+      // the left of the text and becomes visible as it clears
+      // the first letter. It is dimmed and pushed under the
       // content layer as it crosses, so it reads as slipping
       // away rather than as passing over the words.
-      const textEdge = left + 46;
+      //
+      // The edge is the start of the text itself.
+      const textEdge = line.left + 12;
       const past =
-        state.lane === "projects" || state.lane === "stack"
-          ? textEdge - x
+        state.lane === "projects"
+          ? textEdge - x // running left: grows as it goes under
+          : state.lane === "stack"
+          ? textEdge - x // running right: shrinks as it comes out
           : Infinity;
-      const depth = Number.isFinite(past) ? clamp01(past / 80) : 0;
+      const depth = Number.isFinite(past) ? clamp01(past / 70) : 0;
 
       if (depth > 0) {
         el.style.opacity = String(1 - depth);
@@ -209,6 +267,8 @@ export default function Figure() {
         el.style.zIndex = "3";
         el.dataset.tunnel = "false";
       }
+
+      if (!state.visible) el.style.opacity = "0";
 
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       el.dataset.running = state.running ? "true" : "false";

@@ -776,12 +776,17 @@ section[id],
 
 /* ── The figure ───────────────────────────────────────────
    A shape that travels along the lines of the page. It is
-   positioned from JavaScript against the headings, so it always
-   sits exactly beside the text it belongs to.
+   positioned from JavaScript against the headings, so it
+   always sits exactly beside the text it belongs to.
+
+   It is absolutely positioned in the document rather than
+   fixed to the viewport, because it has to travel with the
+   text it runs along. A fixed figure would slide against
+   the page instead of riding it.
    ────────────────────────────────────────────────────────── */
 
 .figure {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   z-index: 3;
@@ -791,6 +796,16 @@ section[id],
   pointer-events: none;
   transition: opacity 220ms var(--ease-out);
   will-change: transform;
+}
+
+/* The content sits above the figure, so that when the figure goes
+   into the tunnel it passes behind the words rather than over
+   them. The figure itself is above the content the rest of the
+   time, which is why it needs to be in the same stacking
+   context to be able to move between the two. */
+.page > section {
+  position: relative;
+  z-index: 1;
 }
 
 .figure__body {

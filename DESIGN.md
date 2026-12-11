@@ -86,13 +86,21 @@ the route is written in terms of the page's own content:
 **The lanes are measured from the headings themselves.** The figure
 runs exactly beside the text it belongs to, at any viewport width,
 because the line is the heading's own bounding box, not a hard-coded
-position.
+position. The line is the *first line of text*, measured with a Range
+over the heading's first text node, and the figure is centred on that
+line's own height, so it sits on the same baseline as the words.
 
-**Every stage is timed against its own heading.** The figure is
-always on screen with the text it is travelling along. The position
-is derived from the scroll position rather than accumulated, so it
-is always consistent with the page no matter how the reader arrives
-at a given point, and scrolling back up runs the route backwards.
+**The figure is absolutely positioned in the document, not fixed to
+the viewport.** A fixed figure would slide against the page; it has
+to travel with the text it runs along. This is the difference
+between a figure that is on the line and one that is next to it.
+
+**Every stage is timed against its own line.** A run starts when
+the line reaches the reading line and completes when the line
+reaches the top of the viewport. The position is derived from the
+scroll position rather than accumulated, so it is always consistent
+with the page no matter how the reader arrives at a given point, and
+scrolling back up runs the route backwards.
 
 **The tunnel is a real depth cue.** As the figure reaches the text it
 is dimmed and pushed under the content layer, so it reads as
